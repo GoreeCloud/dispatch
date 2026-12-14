@@ -1,0 +1,24 @@
+name: Documentation verification
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Validate planning documentation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ('README.md','docs/ROADMAP.md','docs/FEATURES.md','docs/OBJECTIVES.md','SECURITY.md'):
+              text=Path(name).read_text(encoding='utf-8')
+              assert text.startswith('# ')
+              assert 'Internal document revision' in text and 'Last edited' in text
+          assert 'Apache License' in Path('LICENSE').read_text(encoding='utf-8')
+          assert 'documentation-only baseline' in Path('docs/FEATURES.md').read_text(encoding='utf-8')
+          print('Planning document checks passed; no runtime tests.')
+          PY
