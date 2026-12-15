@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.12 |
+| Internal document revision | rev.13 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T07:42:01+00:00 |
+| Last edited | 2026-12-15T07:48:21+00:00 |
 | Status | Development preview |
 
 Development preview: local HTTP(S) handling and explicit eligible component selection; no server or accepted release. No Internet permission is declared. No arbitrary external file-intent forwarding or nested intent parsing implemented; selected-document grants are described below. Treat links, files, shared text, intent data and imports as untrusted. Validate eligible schemes and target capabilities; reject unsafe or unsupported requests, redact diagnostics, preserve signed and auth-sensitive URLs and use scoped temporary URI grants. No root, hidden interception, arbitrary intent execution, cross-profile escape or automatic install. Local inspection by default; optional redirect checks need consent and safe network boundaries. Device handoff requires explicit scoped enrollment, revocation and receive consent; no remote arbitrary execution.
@@ -52,3 +52,7 @@ For a manually requested web chooser, query matching DEFAULT activities using th
 ## 0.1.0-dev.10
 
 Provider MIME lookups and read-grant checks during intake and final handoff run in a shared two-worker pool with a bounded two-task queue. Main-thread request generation rejects superseded, timed-out and cancelled results. A five-second UI wait bound is not a guarantee that the OS provider transaction terminates; blocked workers may remain occupied, and further requests fail safely. No automatic handoff after leaving the foreground. No persistence or extra permissions. Picker results invalidated on new incoming intent; rotation may require picking again.
+
+## 0.1.0-dev.11
+
+File-type preferences persist only a supported MIME type, validated component identity and optional expiry in a distinct app-private store for each profile. No URI, filename, content, caller identity or raw file history is persisted. Invalid, unsupported, expired or unavailable preferences cannot select a recipient. An explicit current selection and final permission/MIME revalidation remain required. A provider-reported MIME type is not content verification.
