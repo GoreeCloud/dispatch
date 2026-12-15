@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.7 |
+| Internal document revision | rev.8 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:18:04+00:00 |
+| Last edited | 2026-12-15T06:27:58+00:00 |
 | Status | Development preview |
 
 | Milestone | Acceptance |
@@ -39,3 +39,7 @@ File routing partial: user-initiated single-file selection and scoped handoff. P
 ## 0.1.0-dev.6
 
 Support initial local composer and explicit share-sheet handoff implemented; direct authorized support intake, private vulnerability channel, attachment consent, full accessibility and shared UI integration remain outstanding. Hosted file-recipient acceptance added; results pending.
+
+## 0.1.0-dev.7
+
+First-run guide and initial contextual tip implemented. Hosted runtime, visual quality, accessibility, localization and full shared GoreeCloud UI integration remain outstanding.

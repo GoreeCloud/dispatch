@@ -26,6 +26,9 @@ def main():
     if shell("getprop", "ro.kernel.qemu").strip() != "1":
         raise RuntimeError("Target is not an emulator")
 
+    if "dispatch_qa" not in adb("emu", "avd", "name").splitlines():
+        raise RuntimeError("Wrong disposable AVD")
+
     def launch(action, *args):
         shell("am", "force-stop", PACKAGE)
         out = shell("am", "start", "-W", "-n", ACTIVITY, "-a", action, *args)
@@ -61,8 +64,32 @@ def main():
 
     try:
         launch("android.intent.action.MAIN")
+        find("Welcome to Dispatch")
+        tap("Continue")
+        find("Your links, your choice")
+        tap("Back")
+        find("Welcome to Dispatch")
+        tap("Continue")
+        tap("Continue")
+        find("Choose files safely")
+        tap("Continue")
+        find("Local by default")
+        tap("Start using Dispatch")
         find("Dispatch")
         find("Find compatible apps")
+        tap("Dismiss tip")
+        launch("android.intent.action.MAIN")
+        find("Dispatch")
+        find("Find compatible apps")
+        assert not any(n.get("text") == "Welcome to Dispatch" for n in snapshot().iter("node"))
+        assert not any(n.get("text") == "Dismiss tip" for n in snapshot().iter("node"))
+        tap("Settings")
+        tap("View setup guide")
+        find("Welcome to Dispatch")
+        tap("Skip guide")
+        find("Settings")
+        tap("Back to Dispatch")
+        print("PASS first-use guide, back, completion, restart, tips, revisit and dismissal")
         print("PASS launcher entry")
         launch("android.intent.action.VIEW", "-d", "https://example.com/article?utm_source=synthetic")
         find("Dispatch Lens")
@@ -82,6 +109,17 @@ def main():
         launch("android.intent.action.VIEW", "-d", "file:///synthetic")
         find("Enter one supported HTTP or HTTPS link.")
         print("PASS unsupported URI rejection")
+        cleared = shell("pm", "clear", PACKAGE).strip()
+        if cleared != "Success":
+            raise AssertionError("Could not reset disposable app data")
+        launch("android.intent.action.VIEW", "-d", "https://example.com/article")
+        find("Welcome to Dispatch")
+        tap("Skip guide")
+        find("Dispatch Lens")
+        find("No query parameters.")
+        launch("android.intent.action.MAIN")
+        find("Find compatible apps")
+        print("PASS fresh-install dismissal and incoming link retained")
     finally:
         shell("am", "force-stop", PACKAGE)
         shell("rm", "-f", "/sdcard/dispatch-smoke.xml")

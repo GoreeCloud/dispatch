@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.7 |
+| Internal document revision | rev.8 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:18:04+00:00 |
+| Last edited | 2026-12-15T06:27:58+00:00 |
 | Status | Development preview |
 
 ## Implemented
@@ -41,3 +41,7 @@ File routing development preview: Choose a file through the Android system docum
 ## 0.1.0-dev.6
 
 Support preview: help and repository links, version information, bounded summary/description/reproduction/expected/actual report fields, optional version, preview/edit/discard and explicit share sheet. No automatic submission, diagnostics, attachments or private intake; actual delivery not confirmed.
+
+## 0.1.0-dev.7
+
+Onboarding: automatic first-use guide, local completion/dismissal preference, returning-user bypass, contextual dismissible routing tip and explicit revisit from Settings. No account, network or new permissions.

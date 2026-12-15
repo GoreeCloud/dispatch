@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun SettingsScreen(version: String, share: (String) -> Boolean, openHelp: (String) -> Boolean, close: () -> Unit) {
+fun SettingsScreen(version: String, share: (String) -> Boolean, openHelp: (String) -> Boolean, reopenGuide: () -> Unit, close: () -> Unit) {
     var reporting by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(BugDraft()) }
     var preview by remember { mutableStateOf(false) }
@@ -19,6 +19,7 @@ fun SettingsScreen(version: String, share: (String) -> Boolean, openHelp: (Strin
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Settings", style = MaterialTheme.typography.headlineLarge)
             TextButton(onClick = close) { Text("Back to Dispatch") }
+            TextButton(onClick = reopenGuide) { Text("View setup guide") }
             Text("Support", style = MaterialTheme.typography.titleLarge)
             Text("Dispatch $version")
             Text("Links and files stay local until you explicitly choose an application. Android controls visible handlers and temporary file permissions.")

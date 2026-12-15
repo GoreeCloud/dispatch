@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.7 |
+| Internal document revision | rev.8 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:18:04+00:00 |
+| Last edited | 2026-12-15T06:27:58+00:00 |
 | Status | Development preview |
 
 **Your links. Your apps. Your choice.**
@@ -39,3 +39,7 @@ The 0.1.0-dev.5 preview adds single-file routing through the Android document pi
 ## 0.1.0-dev.6
 
 The 0.1.0-dev.6 preview adds Settings > Support, local bug-report composition, review and explicit Android share-sheet handoff. A test-only recipient and hosted fixture check selected document bytes and read-grant scope.
+
+## 0.1.0-dev.7
+
+The 0.1.0-dev.7 preview adds a four-step non-card first-use guide with progress, Back, Continue, Finish and Skip; a contextual dismissible tip, and Settings > View setup guide.

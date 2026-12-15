@@ -26,6 +26,18 @@ class MainActivity : ComponentActivity() {
     private var picked by mutableStateOf<FileRoute?>(null)
     private var fileNotice by mutableStateOf("")
     private var settingsOpen by mutableStateOf(false)
+    private var guideOpen by mutableStateOf(false)
+    private val guidePrefs by lazy { getSharedPreferences("dispatch_guidance_v1", MODE_PRIVATE) }
+    private var tipsVisible by mutableStateOf(true)
+    private fun finishGuide(state: GuideState): Boolean {
+        val saved = guidePrefs.edit().putString("state", state.name).commit()
+        if (saved) guideOpen = false
+        return saved
+    }
+    private fun dismissTips() {
+        if (guidePrefs.edit().putBoolean("tips_visible", false).commit()) tipsVisible = false
+    }
+    private fun reopenGuide() { guideOpen = true }
     private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         picked = null
         if (uri != null) {
@@ -41,13 +53,16 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         receive(intent)
+        guideOpen = GuideState.decode(guidePrefs.getString("state", null)).showAutomatically
+        tipsVisible = guidePrefs.getBoolean("tips_visible", true)
         setContent {
             MaterialTheme {
                 key(revision) {
                     val file = picked
-                    if (settingsOpen) SettingsScreen(appVersion(), ::shareReport, ::openHelp) { settingsOpen = false }
+                    if (guideOpen) OnboardingScreen(::finishGuide)
+                    else if (settingsOpen) SettingsScreen(appVersion(), ::shareReport, ::openHelp, ::reopenGuide) { settingsOpen = false }
                     else if (file != null) FileScreen(file, ::discoverFile, ::openFile) { picked = null }
-                    else DispatchScreen(incoming, ::discover, ::launch, preferences, studio, ::chooseFile, fileNotice, { settingsOpen = true }, ::finish)
+                    else DispatchScreen(incoming, ::discover, ::launch, preferences, studio, ::chooseFile, fileNotice, { settingsOpen = true }, tipsVisible, ::dismissTips, ::finish)
                 }
             }
         }
@@ -149,7 +164,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, preferences: PreferenceStore, studio: RuleStore, chooseFile: () -> Unit, fileNotice: String, openSettings: () -> Unit, cancel: () -> Unit) {
+private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, preferences: PreferenceStore, studio: RuleStore, chooseFile: () -> Unit, fileNotice: String, openSettings: () -> Unit, tipsVisible: Boolean, dismissTips: () -> Unit, cancel: () -> Unit) {
     var input by remember { mutableStateOf(initial) }
     var link by remember { mutableStateOf<WebLink?>(WebLink.parse(initial)) }
     var handlers by remember { mutableStateOf(link?.let(discover).orEmpty()) }
@@ -185,6 +200,10 @@ private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>
                 OutlinedButton(onClick = chooseFile, modifier = Modifier.fillMaxWidth()) { Text("Choose a file") }
                 if (fileNotice.isNotEmpty()) Text(fileNotice, color = MaterialTheme.colorScheme.error)
                 TextButton(onClick = openSettings) { Text("Settings") }
+                if (tipsVisible) {
+                    Text("Tip: choose a file to open a document, or find compatible apps for a web link.", style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = dismissTips) { Text("Dismiss tip") }
+                }
             }
             if (error.isNotEmpty()) item { Text(error, color = MaterialTheme.colorScheme.error) }
             link?.let { original ->
