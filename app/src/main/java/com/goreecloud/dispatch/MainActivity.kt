@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
     private var revision by mutableIntStateOf(0)
     private var picked by mutableStateOf<FileRoute?>(null)
     private var fileNotice by mutableStateOf("")
+    private var settingsOpen by mutableStateOf(false)
     private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         picked = null
         if (uri != null) {
@@ -44,8 +45,9 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 key(revision) {
                     val file = picked
-                    if (file != null) FileScreen(file, ::discoverFile, ::openFile) { picked = null }
-                    else DispatchScreen(incoming, ::discover, ::launch, preferences, studio, ::chooseFile, fileNotice, ::finish)
+                    if (settingsOpen) SettingsScreen(appVersion(), ::shareReport, ::openHelp) { settingsOpen = false }
+                    else if (file != null) FileScreen(file, ::discoverFile, ::openFile) { picked = null }
+                    else DispatchScreen(incoming, ::discover, ::launch, preferences, studio, ::chooseFile, fileNotice, { settingsOpen = true }, ::finish)
                 }
             }
         }
@@ -56,7 +58,7 @@ class MainActivity : ComponentActivity() {
         receive(intent)
     }
     private fun receive(intent: Intent) {
-        picked = null; fileNotice = ""
+        picked = null; fileNotice = ""; settingsOpen = false
         incoming = try {
             when (intent.action) {
                 Intent.ACTION_VIEW -> intent.dataString.orEmpty()
@@ -67,6 +69,31 @@ class MainActivity : ComponentActivity() {
         if (incoming.length > 8192) incoming = ""
         revision++
     }
+    private fun appVersion(): String = try {
+        @Suppress("DEPRECATION")
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "Unknown"
+    } catch (_: PackageManager.NameNotFoundException) { "Unknown" }
+
+    private fun shareReport(body: String): Boolean = try {
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, body), "Share reviewed report"))
+        true
+    } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
+
+    private fun openHelp(url: String): Boolean = try {
+        if (url !in setOf("https://github.com/GoreeCloud/dispatch", "https://github.com/GoreeCloud/dispatch/issues")) false
+        else {
+            val target = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+            val handler = discoverIntent(target).firstOrNull()
+            if (handler == null) false else {
+                val chooser = Intent.createChooser(target, "Open documentation")
+                chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, MainActivity::class.java)))
+                startActivity(chooser)
+                true
+            }
+        }
+    } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
+
     private fun chooseFile() {
         fileNotice = ""
         try { picker.launch(FileRoute.supportedTypes.toTypedArray()) }
@@ -122,7 +149,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, preferences: PreferenceStore, studio: RuleStore, chooseFile: () -> Unit, fileNotice: String, cancel: () -> Unit) {
+private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, preferences: PreferenceStore, studio: RuleStore, chooseFile: () -> Unit, fileNotice: String, openSettings: () -> Unit, cancel: () -> Unit) {
     var input by remember { mutableStateOf(initial) }
     var link by remember { mutableStateOf<WebLink?>(WebLink.parse(initial)) }
     var handlers by remember { mutableStateOf(link?.let(discover).orEmpty()) }
@@ -157,6 +184,7 @@ private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>
             item {
                 OutlinedButton(onClick = chooseFile, modifier = Modifier.fillMaxWidth()) { Text("Choose a file") }
                 if (fileNotice.isNotEmpty()) Text(fileNotice, color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = openSettings) { Text("Settings") }
             }
             if (error.isNotEmpty()) item { Text(error, color = MaterialTheme.colorScheme.error) }
             link?.let { original ->

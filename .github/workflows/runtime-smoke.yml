@@ -34,7 +34,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends libpulse0
           test -c /dev/kvm
           sudo chmod a+rw /dev/kvm
-      - run: gradle --no-daemon --max-workers=2 :app:assembleDebug
+      - run: gradle --no-daemon --max-workers=2 :app:assembleDebug :qa-recipient:assembleDebug
       - name: Disposable runtime test
         shell: bash
         run: |
@@ -64,4 +64,6 @@ jobs:
           adb -s emulator-5554 shell wm density 320
           adb -s emulator-5554 shell input keyevent 82
           adb -s emulator-5554 install app/build/outputs/apk/debug/app-debug.apk
+          adb -s emulator-5554 install qa-recipient/build/outputs/apk/debug/qa-recipient-debug.apk
           python3 tests/runtime_smoke.py --serial emulator-5554 --confirm-disposable-emulator
+          python3 tests/file_smoke.py --serial emulator-5554 --confirm-disposable-emulator

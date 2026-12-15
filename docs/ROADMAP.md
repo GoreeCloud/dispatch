@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.6 |
+| Internal document revision | rev.7 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:11:10+00:00 |
+| Last edited | 2026-12-15T06:18:04+00:00 |
 | Status | Development preview |
 
 | Milestone | Acceptance |
@@ -35,3 +35,7 @@ Studio partial: persistent local rules, editing, simulation and conflict detecti
 ## 0.1.0-dev.5
 
 File routing partial: user-initiated single-file selection and scoped handoff. Provider/grant runtime acceptance, incoming share and VIEW file intents, multiple files, MIME rules, extension verification and broader formats remain planned.
+
+## 0.1.0-dev.6
+
+Support initial local composer and explicit share-sheet handoff implemented; direct authorized support intake, private vulnerability channel, attachment consent, full accessibility and shared UI integration remain outstanding. Hosted file-recipient acceptance added; results pending.

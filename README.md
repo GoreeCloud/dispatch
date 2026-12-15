@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.6 |
+| Internal document revision | rev.7 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:11:10+00:00 |
+| Last edited | 2026-12-15T06:18:04+00:00 |
 | Status | Development preview |
 
 **Your links. Your apps. Your choice.**
@@ -35,3 +35,7 @@ The 0.1.0-dev.4 preview adds Dispatch Studio: local exact-domain/path rules, pri
 ## 0.1.0-dev.5
 
 The 0.1.0-dev.5 preview adds single-file routing through the Android document picker for PDF, plain text, JPEG, PNG, WebP, MP3 and MP4. A selected application receives a temporary read-only URI grant.
+
+## 0.1.0-dev.6
+
+The 0.1.0-dev.6 preview adds Settings > Support, local bug-report composition, review and explicit Android share-sheet handoff. A test-only recipient and hosted fixture check selected document bytes and read-grant scope.

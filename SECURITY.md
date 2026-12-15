@@ -2,12 +2,12 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.6 |
+| Internal document revision | rev.7 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:11:10+00:00 |
+| Last edited | 2026-12-15T06:18:04+00:00 |
 | Status | Development preview |
 
-Development preview: local HTTP(S) handling and explicit eligible component selection; no server or accepted release. No Internet permission is declared. No file grants or nested intent parsing implemented. Treat links, files, shared text, intent data and imports as untrusted. Validate eligible schemes and target capabilities; reject unsafe or unsupported requests, redact diagnostics, preserve signed and auth-sensitive URLs and use scoped temporary URI grants. No root, hidden interception, arbitrary intent execution, cross-profile escape or automatic install. Local inspection by default; optional redirect checks need consent and safe network boundaries. Device handoff requires explicit scoped enrollment, revocation and receive consent; no remote arbitrary execution.
+Development preview: local HTTP(S) handling and explicit eligible component selection; no server or accepted release. No Internet permission is declared. No arbitrary external file-intent forwarding or nested intent parsing implemented; selected-document grants are described below. Treat links, files, shared text, intent data and imports as untrusted. Validate eligible schemes and target capabilities; reject unsafe or unsupported requests, redact diagnostics, preserve signed and auth-sensitive URLs and use scoped temporary URI grants. No root, hidden interception, arbitrary intent execution, cross-profile escape or automatic install. Local inspection by default; optional redirect checks need consent and safe network boundaries. Device handoff requires explicit scoped enrollment, revocation and receive consent; no remote arbitrary execution.
 
 Report suspected vulnerabilities through a private GitHub vulnerability reporting channel when available; do not publish sensitive data in issues. Do not assume a service is deployed.
 
@@ -26,3 +26,7 @@ Studio accepts only validated exact hosts, bounded literal path prefixes and eli
 ## 0.1.0-dev.5
 
 File routing accepts only Android document-picker results with a temporary read grant, a bounded validated content URI and a supported provider-reported MIME type. It does not read or copy file contents, trust caller-supplied MIME hints, request broad storage, persist URI grants, or forward write grants. MIME is a provider declaration, not content verification; recipients may retain copies or use their own permissions. No guarantee of content safety.
+
+## 0.1.0-dev.6
+
+Support drafts remain in memory until the user explicitly shares or discards them. No automatic diagnostics, current links, file content, account or device identifiers. Warn about public issues; private vulnerability reporting unavailable until verified. The Android chooser transfers the reviewed text only; no submission acknowledgement. Test-only recipient APK must not be distributed as a product.

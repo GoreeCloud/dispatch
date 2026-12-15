@@ -37,11 +37,15 @@ def main():
         return ET.fromstring(shell("cat", "/sdcard/dispatch-smoke.xml"))
 
     def find(text, attempts=12):
-        for _ in range(attempts):
+        for attempt in range(attempts):
             root = snapshot()
             for node in root.iter("node"):
                 if node.get("package") == PACKAGE and text in (node.get("text", ""), node.get("content-desc", "")):
                     return node
+            if 3 <= attempt <= 6:
+                shell("input", "swipe", "540", "1450", "540", "750", "350")
+            elif 7 <= attempt <= 10:
+                shell("input", "swipe", "540", "750", "540", "1450", "350")
             time.sleep(0.7)
         raise AssertionError("Expected visible control: " + text)
 
