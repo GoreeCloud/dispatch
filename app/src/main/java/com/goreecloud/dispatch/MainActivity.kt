@@ -84,28 +84,56 @@ private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>
     var duration by remember { mutableStateOf<Long?>(null) }
     var notice by remember { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
+    var useCleaned by remember { mutableStateOf(false) }
+    val inspected = remember(link) { link?.let(Lens::inspect) }
     Scaffold(topBar = {}, contentWindowInsets = WindowInsets.safeDrawing) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { Spacer(Modifier.height(16.dp)); Text("Dispatch", style = MaterialTheme.typography.headlineLarge); Text("Your links. Your apps. Your choice.") }
             item {
-                OutlinedTextField(value = input, onValueChange = { if (it.length <= 8192) { input = it; link = null; handlers = emptyList(); error = ""; selected = null; saved = null; notice = "" } },
+                OutlinedTextField(value = input, onValueChange = { if (it.length <= 8192) { input = it; link = null; handlers = emptyList(); error = ""; selected = null; saved = null; notice = ""; useCleaned = false } },
                     label = { Text("Web link") }, modifier = Modifier.fillMaxWidth(), singleLine = true, isError = error.isNotEmpty())
                 Button(onClick = {
                     val parsed = WebLink.parse(input)
                     link = parsed
                     handlers = parsed?.let(discover).orEmpty()
-                    saved = parsed?.let { preferences.read(it.host, System.currentTimeMillis()) }; selected = null; notice = ""
+                    saved = parsed?.let { preferences.read(it.host, System.currentTimeMillis()) }; selected = null; notice = ""; useCleaned = false
                     error = if (parsed == null) "Enter one supported HTTP or HTTPS link." else ""
                 }, modifier = Modifier.fillMaxWidth()) { Text("Find compatible apps") }
             }
             if (error.isNotEmpty()) item { Text(error, color = MaterialTheme.colorScheme.error) }
-            link?.let { current ->
+            link?.let { original ->
+                val lens = inspected ?: return@let
+                val current = if (useCleaned) lens.candidate ?: original else original
+                item {
+                    Text("Dispatch Lens", style = MaterialTheme.typography.titleLarge)
+                    Text("Local inspection • No network requests")
+                    Text("Destination: ${original.host}")
+                    when (lens.status) {
+                        LensStatus.CLEANUP_AVAILABLE -> {
+                            Text("Optional cleanup: ${lens.removedNames.joinToString(", ")}")
+                            Text("Original: query contains ${lens.removedNames.size} recognized tracking fields. Cleaned: query removed, destination and path unchanged.")
+                            Text("Some links depend on their exact URL. Keep the original if unsure.")
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = !useCleaned, onClick = {
+                                    useCleaned = false; selected = null; handlers = discover(original); notice = ""; error = ""
+                                }, label = { Text("Original") })
+                                FilterChip(selected = useCleaned, onClick = {
+                                    val candidate = lens.candidate
+                                    if (candidate != null) { useCleaned = true; selected = null; handlers = discover(candidate); notice = ""; error = "" }
+                                }, label = { Text("Cleaned") })
+                            }
+                        }
+                        LensStatus.PRESERVED -> Text("Query or fragment requires preservation. Original link retained.")
+                        LensStatus.NO_QUERY -> Text("No query parameters.")
+                        LensStatus.NO_TRACKERS -> Text("No recognized removable tracking fields. Original retained.")
+                    }
+                }
                 val active = saved?.takeIf { it.active(System.currentTimeMillis()) }
                 val decision = Routing.resolve(current, handlers, emptySet(), listOfNotNull(active?.asRule()), now = System.currentTimeMillis())
                 val choices = decision.candidates.sortedByDescending { it.id == decision.targetId }
                 item {
                     Text("Open with", style = MaterialTheme.typography.titleLarge)
-                    Text("Destination: ${current.host}", style = MaterialTheme.typography.bodyMedium)
+                    Text("Destination: ${current.host} · ${if (useCleaned) "Cleaned link" else "Original link"}", style = MaterialTheme.typography.bodyMedium)
                     if (choices.isEmpty()) Text("No compatible app found. Android may restrict visible handlers.")
                     else Text("Choose an application. Dispatch does not change system defaults.")
                     if (active != null) {

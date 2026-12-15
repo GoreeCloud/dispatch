@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.3 |
+| Internal document revision | rev.4 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:16:47+00:00 |
+| Last edited | 2026-12-15T02:20:01+00:00 |
 | Status | Development preview |
 
 ## Implemented
@@ -25,3 +25,7 @@ Platform boundaries: Android approved App Links may bypass a chooser; use suppor
 ## 0.1.0-dev.2
 
 Development preview 0.1.0-dev.2: exact-domain local preferred component, permanent/one-hour/one-day duration, explicit open, reset and unavailable target fallback. Stores no original link, path, query or fragment. Private platform SharedPreferences (not encrypted or synchronized); runtime qualification outstanding.
+
+## 0.1.0-dev.3
+
+Dispatch Lens development preview: local query inspection, recognized tracking-only cleanup candidate, original/cleaned choice, preserved mixed or ambiguous queries, and re-evaluation of eligible handlers. No network lookup or automatic rewrite.

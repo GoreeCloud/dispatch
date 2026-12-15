@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.3 |
+| Internal document revision | rev.4 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:16:47+00:00 |
+| Last edited | 2026-12-15T02:20:01+00:00 |
 | Status | Development preview |
 
 | Milestone | Acceptance |
@@ -23,3 +23,7 @@ M1 is partially implemented; runtime and remaining acceptance gates are outstand
 ## 0.1.0-dev.2
 
 M1/M2 partial: local remembered-app preferences implemented; persistent store runtime tests, rule editor, profiles, file intake and cleaning remain outstanding.
+
+## 0.1.0-dev.3
+
+M3 partial: conservative local tracking-only preview and explicit selection. Mixed/unknown queries and fragments are preserved; broader domain-specific rules, copy/decode and consented redirect checks remain outstanding.

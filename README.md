@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.3 |
+| Internal document revision | rev.4 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:16:47+00:00 |
+| Last edited | 2026-12-15T02:20:01+00:00 |
 | Status | Development preview |
 
 **Your links. Your apps. Your choice.**
@@ -23,3 +23,7 @@ Licensed under Apache-2.0; see [LICENSE](LICENSE). No third-party code is import
 ## 0.1.0-dev.2
 
 The 0.1.0-dev.2 preview adds device-local exact-domain preferred apps, one-hour/day/permanent expiry, individual forgetting and confirmed reset. Preferences rank eligible apps but never auto-launch.
+
+## 0.1.0-dev.3
+
+The 0.1.0-dev.3 preview introduces Dispatch Lens: offline inspection and optional cleanup of queries containing only recognized tracking fields. Original remains selected by default.
