@@ -2,6 +2,13 @@
     <queries>
         <intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="http"/></intent>
         <intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="content" android:mimeType="application/pdf"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="content" android:mimeType="text/plain"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="content" android:mimeType="image/jpeg"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="content" android:mimeType="image/png"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="content" android:mimeType="image/webp"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="content" android:mimeType="audio/mpeg"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="content" android:mimeType="video/mp4"/></intent>
     </queries>
     <application android:label="Dispatch" android:allowBackup="false" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">

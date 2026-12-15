@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.5 |
+| Internal document revision | rev.6 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:25:22+00:00 |
+| Last edited | 2026-12-15T06:11:10+00:00 |
 | Status | Development preview |
 
 | Milestone | Acceptance |
@@ -31,3 +31,7 @@ M3 partial: conservative local tracking-only preview and explicit selection. Mix
 ## 0.1.0-dev.4
 
 Studio partial: persistent local rules, editing, simulation and conflict detection implemented. Runtime persistence, accessibility, profile support, revision history, export/import and complete editor qualification remain outstanding.
+
+## 0.1.0-dev.5
+
+File routing partial: user-initiated single-file selection and scoped handoff. Provider/grant runtime acceptance, incoming share and VIEW file intents, multiple files, MIME rules, extension verification and broader formats remain planned.

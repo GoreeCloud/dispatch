@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.5 |
+| Internal document revision | rev.6 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:25:22+00:00 |
+| Last edited | 2026-12-15T06:11:10+00:00 |
 | Status | Development preview |
 
 ## Implemented
@@ -33,3 +33,7 @@ Dispatch Lens development preview: local query inspection, recognized tracking-o
 ## 0.1.0-dev.4
 
 Studio preview: create rules for the current domain and eligible selected component, specify literal path prefix and priority 0–100, simulate, edit with matching current link/eligible component, enable/disable and delete with confirmation. Rules precede remembered preferences; equal-priority/equal-path different-target conflicts and unavailable targets prompt manual selection. Maximum 128 local rules.
+
+## 0.1.0-dev.5
+
+File routing development preview: Choose a file through the Android system document picker, provider MIME validation against seven explicit types, content URI validation, read-grant checks, eligible handler discovery and explicit Open file once. No imported URI history, write or persistent grant, auto-launch, or external file-intake filters.

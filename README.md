@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.5 |
+| Internal document revision | rev.6 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:25:22+00:00 |
+| Last edited | 2026-12-15T06:11:10+00:00 |
 | Status | Development preview |
 
 **Your links. Your apps. Your choice.**
@@ -31,3 +31,7 @@ The 0.1.0-dev.3 preview introduces Dispatch Lens: offline inspection and optiona
 ## 0.1.0-dev.4
 
 The 0.1.0-dev.4 preview adds Dispatch Studio: local exact-domain/path rules, priority, rule simulation and conflict warnings. No automatic launch.
+
+## 0.1.0-dev.5
+
+The 0.1.0-dev.5 preview adds single-file routing through the Android document picker for PDF, plain text, JPEG, PNG, WebP, MP3 and MP4. A selected application receives a temporary read-only URI grant.

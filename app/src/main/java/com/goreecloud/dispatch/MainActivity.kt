@@ -2,6 +2,9 @@ package com.goreecloud.dispatch
 
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.ClipData
+import android.os.Process
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -20,6 +23,17 @@ import androidx.compose.ui.unit.dp
 class MainActivity : ComponentActivity() {
     private var incoming by mutableStateOf("")
     private var revision by mutableIntStateOf(0)
+    private var picked by mutableStateOf<FileRoute?>(null)
+    private var fileNotice by mutableStateOf("")
+    private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        picked = null
+        if (uri != null) {
+            picked = try {
+                if (readGranted(uri)) FileRoute.parse(uri.toString(), contentResolver.getType(uri)) else null
+            } catch (_: RuntimeException) { null }
+            fileNotice = if (picked == null) "Unsupported file type or read access unavailable." else ""
+        }
+    }
     private val preferences by lazy { PreferenceStore(this) }
     private val studio by lazy { RuleStore(this) }
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,7 +42,11 @@ class MainActivity : ComponentActivity() {
         receive(intent)
         setContent {
             MaterialTheme {
-                key(revision) { DispatchScreen(incoming, ::discover, ::launch, preferences, studio, ::finish) }
+                key(revision) {
+                    val file = picked
+                    if (file != null) FileScreen(file, ::discoverFile, ::openFile) { picked = null }
+                    else DispatchScreen(incoming, ::discover, ::launch, preferences, studio, ::chooseFile, fileNotice, ::finish)
+                }
             }
         }
     }
@@ -38,6 +56,7 @@ class MainActivity : ComponentActivity() {
         receive(intent)
     }
     private fun receive(intent: Intent) {
+        picked = null; fileNotice = ""
         incoming = try {
             when (intent.action) {
                 Intent.ACTION_VIEW -> intent.dataString.orEmpty()
@@ -48,13 +67,41 @@ class MainActivity : ComponentActivity() {
         if (incoming.length > 8192) incoming = ""
         revision++
     }
+    private fun chooseFile() {
+        fileNotice = ""
+        try { picker.launch(FileRoute.supportedTypes.toTypedArray()) }
+        catch (_: ActivityNotFoundException) { fileNotice = "Android document picker unavailable." }
+    }
+    private fun readGranted(uri: Uri): Boolean = uri.scheme == "content" &&
+        checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION) == PackageManager.PERMISSION_GRANTED
+    private fun fileIntent(file: FileRoute) = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(file.uri), file.mime)
+    private fun discoverFile(file: FileRoute): List<Handler> {
+        if (!readGranted(Uri.parse(file.uri))) return emptyList()
+        return discoverIntent(fileIntent(file))
+    }
+    private fun openFile(file: FileRoute, id: String): Boolean {
+        val uri = Uri.parse(file.uri)
+        if (!readGranted(uri) || discoverFile(file).none { it.id == id }) return false
+        val component = ComponentName.unflattenFromString(id) ?: return false
+        if (component.packageName == packageName) return false
+        return try {
+            val intent = fileIntent(file).setComponent(component)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            intent.clipData = ClipData.newRawUri("Selected file", uri)
+            startActivity(intent)
+            picked = null
+            finish()
+            true
+        } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
+    }
     private fun viewIntent(link: WebLink) =
         Intent(Intent.ACTION_VIEW, Uri.parse(link.original)).addCategory(Intent.CATEGORY_BROWSABLE)
 
-    private fun discover(link: WebLink): List<Handler> {
+    private fun discover(link: WebLink): List<Handler> = discoverIntent(viewIntent(link))
+    private fun discoverIntent(intent: Intent): List<Handler> {
         return try {
             @Suppress("DEPRECATION")
-            packageManager.queryIntentActivities(viewIntent(link), PackageManager.MATCH_DEFAULT_ONLY)
+            packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
                 .mapNotNull { entry ->
                     val info = entry.activityInfo
                     if (info.packageName == packageName || !info.exported || !info.enabled || !info.applicationInfo.enabled) null
@@ -75,7 +122,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, preferences: PreferenceStore, studio: RuleStore, cancel: () -> Unit) {
+private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, preferences: PreferenceStore, studio: RuleStore, chooseFile: () -> Unit, fileNotice: String, cancel: () -> Unit) {
     var input by remember { mutableStateOf(initial) }
     var link by remember { mutableStateOf<WebLink?>(WebLink.parse(initial)) }
     var handlers by remember { mutableStateOf(link?.let(discover).orEmpty()) }
@@ -106,6 +153,10 @@ private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>
                     saved = parsed?.let { preferences.read(it.host, System.currentTimeMillis()) }; selected = null; notice = ""; useCleaned = false; editingId = null; rules = studio.read()
                     error = if (parsed == null) "Enter one supported HTTP or HTTPS link." else ""
                 }, modifier = Modifier.fillMaxWidth()) { Text("Find compatible apps") }
+            }
+            item {
+                OutlinedButton(onClick = chooseFile, modifier = Modifier.fillMaxWidth()) { Text("Choose a file") }
+                if (fileNotice.isNotEmpty()) Text(fileNotice, color = MaterialTheme.colorScheme.error)
             }
             if (error.isNotEmpty()) item { Text(error, color = MaterialTheme.colorScheme.error) }
             link?.let { original ->

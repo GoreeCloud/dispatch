@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.5 |
+| Internal document revision | rev.6 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:25:22+00:00 |
+| Last edited | 2026-12-15T06:11:10+00:00 |
 | Status | Development preview |
 
 Development preview: local HTTP(S) handling and explicit eligible component selection; no server or accepted release. No Internet permission is declared. No file grants or nested intent parsing implemented. Treat links, files, shared text, intent data and imports as untrusted. Validate eligible schemes and target capabilities; reject unsafe or unsupported requests, redact diagnostics, preserve signed and auth-sensitive URLs and use scoped temporary URI grants. No root, hidden interception, arbitrary intent execution, cross-profile escape or automatic install. Local inspection by default; optional redirect checks need consent and safe network boundaries. Device handoff requires explicit scoped enrollment, revocation and receive consent; no remote arbitrary execution.
@@ -22,3 +22,7 @@ Lens never performs network requests or automatically alters a URL. Cleanup offe
 ## 0.1.0-dev.4
 
 Studio accepts only validated exact hosts, bounded literal path prefixes and eligible component identifiers; no arbitrary actions or query fields. Rules may contain user-chosen sensitive path segments and are stored locally in private app storage, not independently encrypted. No network, auto-launch, or sync. No claim of runtime qualification.
+
+## 0.1.0-dev.5
+
+File routing accepts only Android document-picker results with a temporary read grant, a bounded validated content URI and a supported provider-reported MIME type. It does not read or copy file contents, trust caller-supplied MIME hints, request broad storage, persist URI grants, or forward write grants. MIME is a provider declaration, not content verification; recipients may retain copies or use their own permissions. No guarantee of content safety.
