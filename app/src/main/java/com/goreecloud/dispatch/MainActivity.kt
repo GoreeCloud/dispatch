@@ -4,6 +4,14 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.ClipData
 import android.os.Process
+import android.os.Handler as MainHandler
+import android.os.Looper
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.Future
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -21,6 +29,70 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        private const val PROVIDER_TIMEOUT_MS = 5000L
+        // Shared, bounded pool: an unresponsive external provider cannot spawn
+        // unlimited threads or queue unlimited work. Never run tasks on the caller.
+        private val providerWorkers = ThreadPoolExecutor(2, 2, 30, TimeUnit.SECONDS,
+            ArrayBlockingQueue(2), ThreadPoolExecutor.AbortPolicy()).apply { allowCoreThreadTimeOut(true) }
+    }
+    private val providerGate = ProviderRequestGate()
+    private val mainHandler = MainHandler(Looper.getMainLooper())
+    private var providerFuture: Future<*>? = null
+    private var providerTimeout: Runnable? = null
+    private var providerBusy by mutableStateOf(false)
+    private var fileOpening = false
+    private var pickerRevision: Int? = null
+    private fun cancelProvider() {
+        providerGate.invalidate()
+        providerFuture?.cancel(true)
+        providerFuture = null
+        providerWorkers.purge()
+        providerTimeout?.let(mainHandler::removeCallbacks)
+        providerTimeout = null
+        providerBusy = false
+        fileOpening = false
+    }
+    private fun <T> checkProvider(task: () -> T?, complete: (T?) -> Unit) {
+        cancelProvider()
+        val token = providerGate.begin()
+        providerBusy = true
+        fun finishRequest(value: T?) {
+            if (!providerGate.finish(token) || isDestroyed || isFinishing) return
+            providerTimeout?.let(mainHandler::removeCallbacks)
+            providerTimeout = null
+            providerFuture?.cancel(true)
+            providerFuture = null
+            providerBusy = false
+            complete(value)
+        }
+        val timeout = Runnable { finishRequest(null) }
+        providerTimeout = timeout
+        mainHandler.postDelayed(timeout, PROVIDER_TIMEOUT_MS)
+        try {
+            providerFuture = providerWorkers.submit {
+                val value = try { task() } catch (_: RuntimeException) { null }
+                mainHandler.post { finishRequest(value) }
+            }
+        } catch (_: RejectedExecutionException) { finishRequest(null) }
+    }
+    override fun onStop() {
+        if (fileOpening) {
+            cancelProvider()
+            fileNotice = "File opening cancelled. Confirm again when ready."
+        }
+        super.onStop()
+    }
+    override fun onDestroy() {
+        cancelProvider()
+        super.onDestroy()
+    }
+    private fun cancelFile() {
+        cancelProvider()
+        picked = null
+        fileNotice = ""
+    }
+
     private var incoming by mutableStateOf("")
     private var revision by mutableIntStateOf(0)
     private var picked by mutableStateOf<FileRoute?>(null)
@@ -39,12 +111,17 @@ class MainActivity : ComponentActivity() {
     }
     private fun reopenGuide() { guideOpen = true }
     private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        picked = null
-        if (uri != null) {
-            picked = try {
-                if (readGranted(uri)) FileRoute.parse(uri.toString(), contentResolver.getType(uri)) else null
-            } catch (_: RuntimeException) { null }
-            fileNotice = if (picked == null) "Unsupported file type or read access unavailable." else ""
+        val expected = pickerRevision
+        pickerRevision = null
+        if (expected != null && expected == revision && uri != null) {
+            val context = applicationContext
+            checkProvider({
+                if (readGranted(context, uri)) FileRoute.parse(uri.toString(), context.contentResolver.getType(uri))
+                    ?.takeIf { readGranted(context, uri) } else null
+            }) { result ->
+                picked = result
+                fileNotice = if (result == null) "Unsupported file type or read access unavailable." else ""
+            }
         }
     }
     private val profilePrefs by lazy { getSharedPreferences("dispatch_profiles_v1", MODE_PRIVATE) }
@@ -68,7 +145,16 @@ class MainActivity : ComponentActivity() {
                     val file = picked
                     if (guideOpen) OnboardingScreen(::finishGuide)
                     else if (settingsOpen) SettingsScreen(appVersion(), ::shareReport, ::openHelp, ::reopenGuide) { settingsOpen = false }
-                    else if (file != null) FileScreen(file, ::discoverFile, ::openFile) { picked = null }
+                    else if (file != null) FileScreen(file, ::discoverFile, ::openFile, providerBusy, fileNotice, ::cancelFile)
+                    else if (providerBusy) {
+                        BackHandler { cancelFile() }
+                        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Text("Checking file access", style = MaterialTheme.typography.headlineSmall)
+                            CircularProgressIndicator()
+                            TextButton(onClick = ::cancelFile) { Text("Cancel") }
+                        }
+                    }
                     else key(profile) {
                         val preferences = remember(profile) { PreferenceStore(this@MainActivity, profile) }
                         val studio = remember(profile) { RuleStore(this@MainActivity, profile) }
@@ -84,6 +170,8 @@ class MainActivity : ComponentActivity() {
         receive(intent)
     }
     private fun receive(intent: Intent) {
+        cancelProvider()
+        pickerRevision = null
         picked = null; fileNotice = ""; settingsOpen = false
         incoming = ""
         try {
@@ -92,8 +180,19 @@ class MainActivity : ComponentActivity() {
                     fileNotice = "Multiple shared files are not supported yet. Choose one document."
                 intent.action == Intent.ACTION_VIEW && intent.data?.scheme == "content" ||
                     intent.action == Intent.ACTION_SEND && hasFilePayload(intent) -> {
-                    picked = receiveFile(intent)
-                    if (picked == null) fileNotice = "Shared file not accepted. Select one supported file with read access."
+                    val candidate = receiveFile(intent)
+                    if (candidate == null) fileNotice = "Shared file not accepted. Select one supported file with read access."
+                    else {
+                        val uri = Uri.parse(candidate.uri)
+                        val context = applicationContext
+                        checkProvider({
+                            if (!readGranted(context, uri)) null
+                            else SharedFile.verified(candidate, context.contentResolver.getType(uri), readGranted(context, uri))
+                        }) { result ->
+                            picked = result
+                            fileNotice = if (result == null) "Shared file not accepted. Select one supported file with read access." else ""
+                        }
+                    }
                 }
                 intent.action == Intent.ACTION_VIEW -> incoming = intent.dataString.orEmpty()
                 intent.action == Intent.ACTION_SEND && intent.type == "text/plain" ->
@@ -129,9 +228,7 @@ class MainActivity : ComponentActivity() {
             clip != null, item?.uri?.toString(), clip?.itemCount ?: 0, item?.intent != null,
             intent.type, intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0,
             intent.flags and Intent.FLAG_GRANT_PREFIX_URI_PERMISSION != 0) ?: return null
-        val uri = Uri.parse(candidate.uri)
-        if (!readGranted(uri)) return null
-        return SharedFile.verified(candidate, contentResolver.getType(uri), readGranted(uri))
+        return candidate
     }
 
     private fun appVersion(): String = try {
@@ -160,32 +257,47 @@ class MainActivity : ComponentActivity() {
     } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
 
     private fun chooseFile() {
+        cancelProvider()
         fileNotice = ""
+        pickerRevision = revision
         try { picker.launch(FileRoute.supportedTypes.toTypedArray()) }
-        catch (_: ActivityNotFoundException) { fileNotice = "Android document picker unavailable." }
+        catch (_: ActivityNotFoundException) { pickerRevision = null; fileNotice = "Android document picker unavailable." }
     }
-    private fun readGranted(uri: Uri): Boolean = uri.scheme == "content" &&
-        checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION) == PackageManager.PERMISSION_GRANTED
+    private fun readGranted(context: android.content.Context, uri: Uri): Boolean = uri.scheme == "content" &&
+        context.checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION) == PackageManager.PERMISSION_GRANTED
+    private fun readGranted(uri: Uri): Boolean = readGranted(applicationContext, uri)
     private fun fileIntent(file: FileRoute) = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(file.uri), file.mime)
     private fun discoverFile(file: FileRoute): List<Handler> {
         if (!readGranted(Uri.parse(file.uri))) return emptyList()
         return Routing.eligibleHandlers(discoverIntent(fileIntent(file)))
     }
-    private fun openFile(file: FileRoute, id: String): Boolean {
+    private fun openFile(file: FileRoute, id: String) {
+        if (providerBusy || picked !== file) return
         val uri = Uri.parse(file.uri)
-        if (!readGranted(uri) || discoverFile(file).none { it.id == id }) return false
-        val component = ComponentName.unflattenFromString(id) ?: return false
-        if (component.packageName == packageName) return false
-        return try {
-            if (SharedFile.verified(file, contentResolver.getType(uri), readGranted(uri)) == null) return false
-            val intent = fileIntent(file).setComponent(component)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            intent.clipData = ClipData.newRawUri("Selected file", uri)
-            startActivity(intent)
-            picked = null
-            finish()
-            true
-        } catch (_: RuntimeException) { false }
+        val component = ComponentName.unflattenFromString(id)
+        if (component == null || component.packageName == packageName) return
+        val context = applicationContext
+        fileNotice = ""
+        checkProvider({
+            if (!readGranted(context, uri)) null
+            else SharedFile.verified(file, context.contentResolver.getType(uri), readGranted(context, uri))
+        }) { valid ->
+            fileOpening = false
+            if (picked !== file) return@checkProvider
+            val opened = try {
+                if (valid == null || !readGranted(uri) || discoverFile(file).none { it.id == id }) false
+                else {
+                    val outgoing = fileIntent(file).setComponent(component).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    outgoing.clipData = ClipData.newRawUri("Selected file", uri)
+                    startActivity(outgoing)
+                    picked = null
+                    finish()
+                    true
+                }
+            } catch (_: RuntimeException) { false }
+            if (!opened) fileNotice = "File access or application is no longer available."
+        }
+        fileOpening = providerBusy
     }
     private fun viewIntent(link: WebLink) =
         Intent(Intent.ACTION_VIEW, Uri.parse(link.original)).addCategory(Intent.CATEGORY_BROWSABLE)

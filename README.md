@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.10 |
+| Internal document revision | rev.11 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:43:09+00:00 |
+| Last edited | 2026-12-15T07:42:01+00:00 |
 | Status | Development preview |
 
 **Your links. Your apps. Your choice.**
@@ -51,3 +51,7 @@ The 0.1.0-dev.8 preview adds four local routing contexts: Personal, Family, Lear
 ## 0.1.0-dev.9
 
 The 0.1.0-dev.9 preview accepts single supported content files from Android share and open-with flows, with explicit read permission, matching MIME declarations, and a fresh user-confirmed handler selection.
+
+## 0.1.0-dev.10
+
+The 0.1.0-dev.10 preview moves document provider metadata checks off the UI thread, shows progress, permits cancellation and limits waiting.
