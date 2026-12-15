@@ -53,9 +53,16 @@ def main():
             for node in snapshot().iter("node"):
                 if node.get("package") == package and text in (node.get("text"), node.get("content-desc")):
                     return node
-            if scroll and attempt > 0:
+            if scroll and 1 <= attempt <= 7:
                 swipe(False)
+            elif scroll and attempt > 7:
+                swipe(True)
             time.sleep(0.4)
+        # Synthetic fixture only. Report the observed UI to distinguish missing
+        # eligible handler, label mismatch, and viewport/scroll problems.
+        observed = [(n.get("text"), n.get("content-desc")) for n in snapshot().iter("node")
+                    if n.get("package") == PACKAGE and (n.get("text") or n.get("content-desc"))]
+        print("Synthetic UI controls:", observed[:80], flush=True)
         raise AssertionError("Expected visible control: " + text)
 
     def tap(text, scroll=True):
@@ -75,11 +82,22 @@ def main():
 
     try:
         launch()
+        # A previous suite may have failed before completing onboarding.
+        if any(n.get("text") == "Welcome to Dispatch" for n in snapshot().iter("node")):
+            tap("Skip guide", scroll=False)
         find("Profile: Personal")
-        tap(LABEL)
+        # Query resolution in the disposable shell is diagnostic; the UI must
+        # still expose and launch the exact synthetic recipient.
+        print(shell("cmd", "package", "query-activities", "--brief", "-a", "android.intent.action.VIEW",
+                    "-c", "android.intent.category.BROWSABLE", "-d", URL), flush=True)
+        tap(RECIPIENT)
         tap("Remember selected app")
         find("Preference saved in Personal.")
-        top()
+        launch()
+        find("Profile: Personal")
+        find("Forget this domain")
+        find("Preferred: " + LABEL)
+        tap("Preferred: " + LABEL)
         tap("Add rule")
         find("1 of 128 · 0 conflicting rules")
         launch()

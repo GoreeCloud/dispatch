@@ -197,7 +197,7 @@ class MainActivity : ComponentActivity() {
                 .mapNotNull { entry ->
                     val info = entry.activityInfo
                     if (info.packageName == packageName || !info.exported || !info.enabled || !info.applicationInfo.enabled) null
-                    else Handler(ComponentName(info.packageName, info.name).flattenToString(), entry.loadLabel(packageManager).toString())
+                    else Handler(ComponentName(info.packageName, info.name).flattenToString(), info.loadLabel(packageManager).toString())
                 }
         } catch (_: RuntimeException) { emptyList() }
     }

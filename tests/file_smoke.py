@@ -69,6 +69,8 @@ def main():
         shell("am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file://" + remote)
         shell("am", "force-stop", PACKAGE)
         shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", "-a", "android.intent.action.MAIN")
+        if any(n.get("text") == "Welcome to Dispatch" for n in snapshot().iter("node")):
+            tap("Skip guide", app)
         tap("Settings", app, scroll=True)
         find("Support", app)
         tap("Report a bug", app, scroll=True)

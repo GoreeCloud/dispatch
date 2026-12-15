@@ -52,6 +52,8 @@ def main():
     try:
         for scenario in ("qa.SEND", "qa.VIEW"):
             start(scenario)
+            if any(n.get("text") == "Welcome to Dispatch" for n in snapshot().iter("node")):
+                tap("Skip guide")
             find("Open selected file")
             find("Type: text/plain")
             tap("Dispatch QA recipient")

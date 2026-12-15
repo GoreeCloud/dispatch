@@ -66,7 +66,15 @@ jobs:
           adb -s emulator-5554 install app/build/outputs/apk/debug/app-debug.apk
           adb -s emulator-5554 install qa-recipient/build/outputs/apk/debug/qa-recipient-debug.apk
           adb -s emulator-5554 install qa-source/build/outputs/apk/debug/qa-source-debug.apk
-          python3 tests/runtime_smoke.py --serial emulator-5554 --confirm-disposable-emulator
-          python3 tests/profile_smoke.py --serial emulator-5554 --confirm-disposable-emulator
-          python3 tests/file_smoke.py --serial emulator-5554 --confirm-disposable-emulator
-          python3 tests/shared_file_smoke.py --serial emulator-5554 --confirm-disposable-emulator
+          adb -s emulator-5554 emu avd name | tr -d '\r' | grep -qx dispatch_qa
+          test "$(adb -s emulator-5554 shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+          result=0
+          for suite in runtime_smoke profile_smoke file_smoke shared_file_smoke; do
+            echo "Running independent suite: $suite"
+            adb -s emulator-5554 shell pm clear com.goreecloud.dispatch | grep -qx Success
+            if ! python3 -u "tests/$suite.py" --serial emulator-5554 --confirm-disposable-emulator; then
+              echo "::error::Suite $suite failed"
+              result=1
+            fi
+          done
+          exit "$result"
