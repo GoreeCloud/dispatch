@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.9 |
+| Internal document revision | rev.10 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:36:03+00:00 |
+| Last edited | 2026-12-15T06:43:09+00:00 |
 | Status | Development preview |
 
 | Milestone | Acceptance |
@@ -47,3 +47,7 @@ First-run guide and initial contextual tip implemented. Hosted runtime, visual q
 ## 0.1.0-dev.8
 
 Initial four-profile routing state implemented. Actual rule/preference isolation across restart, profile migration, custom profiles, scoped sync, multi-user identity and accessibility require further qualification.
+
+## 0.1.0-dev.9
+
+External single-file routing implemented in development; isolated source/recipient acceptance pending. Multiple items, MIME rules and content/extension qualification remain planned.

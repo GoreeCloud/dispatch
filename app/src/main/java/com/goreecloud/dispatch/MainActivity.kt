@@ -85,16 +85,55 @@ class MainActivity : ComponentActivity() {
     }
     private fun receive(intent: Intent) {
         picked = null; fileNotice = ""; settingsOpen = false
-        incoming = try {
-            when (intent.action) {
-                Intent.ACTION_VIEW -> intent.dataString.orEmpty()
-                Intent.ACTION_SEND -> if (intent.type == "text/plain") intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty() else ""
-                else -> ""
+        incoming = ""
+        try {
+            when {
+                intent.action == Intent.ACTION_SEND_MULTIPLE ->
+                    fileNotice = "Multiple shared files are not supported yet. Choose one document."
+                intent.action == Intent.ACTION_VIEW && intent.data?.scheme == "content" ||
+                    intent.action == Intent.ACTION_SEND && hasFilePayload(intent) -> {
+                    picked = receiveFile(intent)
+                    if (picked == null) fileNotice = "Shared file not accepted. Select one supported file with read access."
+                }
+                intent.action == Intent.ACTION_VIEW -> incoming = intent.dataString.orEmpty()
+                intent.action == Intent.ACTION_SEND && intent.type == "text/plain" ->
+                    incoming = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty()
             }
-        } catch (_: RuntimeException) { "" }
+        } catch (_: RuntimeException) {
+            picked = null
+            incoming = ""
+            fileNotice = "Shared content could not be read. Choose a file or enter a web link."
+        }
         if (incoming.length > 8192) incoming = ""
         revision++
     }
+    private fun hasFilePayload(intent: Intent): Boolean {
+        if (intent.hasExtra(Intent.EXTRA_STREAM) || intent.data != null) return true
+        val clip = intent.clipData ?: return false
+        return clip.itemCount != 1 || clip.getItemAt(0).uri != null || clip.getItemAt(0).intent != null
+    }
+
+    private fun receiveFile(intent: Intent): FileRoute? {
+        val action = when (intent.action) {
+            Intent.ACTION_SEND -> SharedFile.Action.SEND
+            Intent.ACTION_VIEW -> SharedFile.Action.VIEW
+            else -> return null
+        }
+        val clip = intent.clipData
+        if (clip != null && clip.itemCount != 1) return null
+        val item = clip?.getItemAt(0)
+        val hasStream = intent.hasExtra(Intent.EXTRA_STREAM)
+        @Suppress("DEPRECATION")
+        val stream = if (hasStream) intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) else null
+        val candidate = SharedFile.candidate(action, intent.dataString, stream?.toString(), hasStream,
+            clip != null, item?.uri?.toString(), clip?.itemCount ?: 0, item?.intent != null,
+            intent.type, intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0,
+            intent.flags and Intent.FLAG_GRANT_PREFIX_URI_PERMISSION != 0) ?: return null
+        val uri = Uri.parse(candidate.uri)
+        if (!readGranted(uri)) return null
+        return SharedFile.verified(candidate, contentResolver.getType(uri), readGranted(uri))
+    }
+
     private fun appVersion(): String = try {
         @Suppress("DEPRECATION")
         packageManager.getPackageInfo(packageName, 0).versionName ?: "Unknown"

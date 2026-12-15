@@ -4,3 +4,5 @@ rootProject.name = "Dispatch"
 include(":app")
 
 include(":qa-recipient")
+
+include(":qa-source")
