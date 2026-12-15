@@ -50,6 +50,9 @@ def main():
             elif 7 <= attempt <= 10:
                 shell("input", "swipe", "540", "750", "540", "1450", "350")
             time.sleep(0.7)
+        observed = [(n.get("package"), n.get("text"), n.get("content-desc"))
+                    for n in root.iter("node") if n.get("text") or n.get("content-desc")]
+        print("Synthetic UI controls:", observed[:60], flush=True)
         raise AssertionError("Expected visible control: " + text)
 
     def tap(text):
