@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:11:02+00:00 |
+| Last edited | 2026-12-15T02:16:47+00:00 |
 | Status | Development preview |
 
 ## Implemented
@@ -21,3 +21,7 @@ Development preview: bounded HTTP(S) link parsing, exact-host/path rule evaluati
 - Optional qualified ecosystem integrations, scoped CLI/API/MCP/SDK, extensions and optional AI-assisted rule drafts.
 
 Platform boundaries: Android approved App Links may bypass a chooser; use supported intents and user-controlled settings. No hidden interception, broad package inventory, automatic installation, arbitrary remote execution or privileged bypass. Other OS adapters are planned only.
+
+## 0.1.0-dev.2
+
+Development preview 0.1.0-dev.2: exact-domain local preferred component, permanent/one-hour/one-day duration, explicit open, reset and unavailable target fallback. Stores no original link, path, query or fragment. Private platform SharedPreferences (not encrypted or synchronized); runtime qualification outstanding.

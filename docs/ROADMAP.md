@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:11:02+00:00 |
+| Last edited | 2026-12-15T02:16:47+00:00 |
 | Status | Development preview |
 
 | Milestone | Acceptance |
@@ -19,3 +19,7 @@
 | M7 release qualification | Exact-revision tests, accessibility, security, performance, recovery, reproducible build and release gates |
 
 M1 is partially implemented; runtime and remaining acceptance gates are outstanding. M2 onward remain planned. No dates or production claims. Each platform requires independent qualification of capabilities and permissions.
+
+## 0.1.0-dev.2
+
+M1/M2 partial: local remembered-app preferences implemented; persistent store runtime tests, rule editor, profiles, file intake and cleaning remain outstanding.

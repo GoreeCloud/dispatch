@@ -20,13 +20,14 @@ import androidx.compose.ui.unit.dp
 class MainActivity : ComponentActivity() {
     private var incoming by mutableStateOf("")
     private var revision by mutableIntStateOf(0)
+    private val preferences by lazy { PreferenceStore(this) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         receive(intent)
         setContent {
             MaterialTheme {
-                key(revision) { DispatchScreen(incoming, ::discover, ::launch, ::finish) }
+                key(revision) { DispatchScreen(incoming, ::discover, ::launch, preferences, ::finish) }
             }
         }
     }
@@ -73,43 +74,90 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, cancel: () -> Unit) {
+private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, preferences: PreferenceStore, cancel: () -> Unit) {
     var input by remember { mutableStateOf(initial) }
     var link by remember { mutableStateOf<WebLink?>(WebLink.parse(initial)) }
     var handlers by remember { mutableStateOf(link?.let(discover).orEmpty()) }
     var error by remember { mutableStateOf(if (initial.isNotEmpty() && link == null) "Enter one supported HTTP or HTTPS link." else "") }
+    var saved by remember { mutableStateOf(link?.let { preferences.read(it.host, System.currentTimeMillis()) }) }
+    var selected by remember { mutableStateOf<String?>(null) }
+    var duration by remember { mutableStateOf<Long?>(null) }
+    var notice by remember { mutableStateOf("") }
+    var confirmClear by remember { mutableStateOf(false) }
     Scaffold(topBar = {}, contentWindowInsets = WindowInsets.safeDrawing) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { Spacer(Modifier.height(16.dp)); Text("Dispatch", style = MaterialTheme.typography.headlineLarge); Text("Your links. Your apps. Your choice.") }
             item {
-                OutlinedTextField(value = input, onValueChange = { if (it.length <= 8192) { input = it; link = null; handlers = emptyList(); error = "" } },
+                OutlinedTextField(value = input, onValueChange = { if (it.length <= 8192) { input = it; link = null; handlers = emptyList(); error = ""; selected = null; saved = null; notice = "" } },
                     label = { Text("Web link") }, modifier = Modifier.fillMaxWidth(), singleLine = true, isError = error.isNotEmpty())
                 Button(onClick = {
                     val parsed = WebLink.parse(input)
                     link = parsed
                     handlers = parsed?.let(discover).orEmpty()
+                    saved = parsed?.let { preferences.read(it.host, System.currentTimeMillis()) }; selected = null; notice = ""
                     error = if (parsed == null) "Enter one supported HTTP or HTTPS link." else ""
                 }, modifier = Modifier.fillMaxWidth()) { Text("Find compatible apps") }
             }
             if (error.isNotEmpty()) item { Text(error, color = MaterialTheme.colorScheme.error) }
             link?.let { current ->
-                val choices = Routing.resolve(current, handlers, emptySet()).candidates
+                val active = saved?.takeIf { it.active(System.currentTimeMillis()) }
+                val decision = Routing.resolve(current, handlers, emptySet(), listOfNotNull(active?.asRule()), now = System.currentTimeMillis())
+                val choices = decision.candidates.sortedByDescending { it.id == decision.targetId }
                 item {
                     Text("Open with", style = MaterialTheme.typography.titleLarge)
                     Text("Destination: ${current.host}", style = MaterialTheme.typography.bodyMedium)
                     if (choices.isEmpty()) Text("No compatible app found. Android may restrict visible handlers.")
                     else Text("Choose an application. Dispatch does not change system defaults.")
+                    if (active != null) {
+                        Text(if (decision.targetId != null) "Remembered app is listed first. Confirm to open." else "Remembered app unavailable. Choose another.")
+                        TextButton(onClick = {
+                            if (preferences.forget(current.host)) { saved = null; notice = "Preference removed." } else notice = "Could not remove preference."
+                        }) { Text("Forget this domain") }
+                    }
                 }
                 items(choices, key = { it.id }) { handler ->
                     OutlinedButton(onClick = {
-                        if (!launch(current, handler.id)) {
-                            handlers = discover(current)
-                            error = "The application is no longer available. Choose another."
-                        }
+                        selected = handler.id
+                        notice = ""
+                        error = ""
                     }, modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.fillMaxWidth()) { Text(handler.label); Text(handler.id.substringBefore('/'), style = MaterialTheme.typography.bodySmall) }
+                        Column(Modifier.fillMaxWidth()) { Text(if (handler.id == selected) "Selected: ${handler.label}" else if (handler.id == decision.targetId) "Preferred: ${handler.label}" else handler.label); Text(handler.id.substringBefore('/'), style = MaterialTheme.typography.bodySmall) }
                     }
                 }
+                if (selected != null && choices.any { it.id == selected }) item {
+                    Button(onClick = {
+                        val target = selected ?: return@Button
+                        if (!launch(current, target)) {
+                            handlers = discover(current); selected = null
+                            error = "The application is no longer available. Choose another."
+                        }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Open once") }
+                    Text("Remember a preferred app for this exact domain (all paths and ports). Opening always requires confirmation.")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = duration == null, onClick = { duration = null }, label = { Text("Until forgotten") })
+                        FilterChip(selected = duration == 3600000L, onClick = { duration = 3600000L }, label = { Text("1 hour") })
+                    }
+                    FilterChip(selected = duration == 86400000L, onClick = { duration = 86400000L }, label = { Text("1 day") })
+                    OutlinedButton(onClick = {
+                        val target = selected ?: return@OutlinedButton
+                        val now = System.currentTimeMillis()
+                        val value = PreferenceCodec.create(current.host, target, PreferenceCodec.expiry(now, duration))
+                        if (value != null && discover(current).any { it.id == target } && preferences.save(value, now)) {
+                            saved = value; notice = "Preference saved on this device."
+                        } else notice = "Could not save preference. The app may be unavailable or the preference limit reached."
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Remember selected app") }
+                }
+            }
+            if (notice.isNotEmpty()) item { Text(notice) }
+            item {
+                TextButton(onClick = { confirmClear = true }) { Text("Clear all remembered apps") }
+                if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false }, title = { Text("Clear remembered apps?") },
+                    text = { Text("This removes all local domain preferences. It does not change Android defaults.") },
+                    confirmButton = { TextButton(onClick = {
+                        confirmClear = false
+                        if (preferences.clear()) { saved = null; notice = "All preferences removed." } else notice = "Could not clear preferences."
+                    }) { Text("Clear") } },
+                    dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
             }
             item { TextButton(onClick = cancel) { Text("Cancel") }; Text("Local link selection • No network permission", style = MaterialTheme.typography.labelMedium); Spacer(Modifier.height(12.dp)) }
         }

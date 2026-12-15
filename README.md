@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:11:02+00:00 |
+| Last edited | 2026-12-15T02:16:47+00:00 |
 | Status | Development preview |
 
 **Your links. Your apps. Your choice.**
@@ -19,3 +19,7 @@ The first target is native Android (Kotlin and Jetpack Compose). Users will be a
 - [Security scope](SECURITY.md)
 
 Licensed under Apache-2.0; see [LICENSE](LICENSE). No third-party code is imported. Independent deployments must use their own infrastructure, endpoints and credentials. Local routing must not require an account or server.
+
+## 0.1.0-dev.2
+
+The 0.1.0-dev.2 preview adds device-local exact-domain preferred apps, one-hour/day/permanent expiry, individual forgetting and confirmed reset. Preferences rank eligible apps but never auto-launch.
