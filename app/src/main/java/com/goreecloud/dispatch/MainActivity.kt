@@ -47,12 +47,19 @@ class MainActivity : ComponentActivity() {
             fileNotice = if (picked == null) "Unsupported file type or read access unavailable." else ""
         }
     }
-    private val preferences by lazy { PreferenceStore(this) }
-    private val studio by lazy { RuleStore(this) }
+    private val profilePrefs by lazy { getSharedPreferences("dispatch_profiles_v1", MODE_PRIVATE) }
+    private var profile by mutableStateOf(DispatchProfile.PERSONAL)
+    private fun switchProfile(next: DispatchProfile): Boolean {
+        if (next == profile) return true
+        if (!profilePrefs.edit().putString("active", next.key).commit()) return false
+        profile = next
+        return true
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         receive(intent)
+        profile = DispatchProfile.decode(profilePrefs.getString("active", null))
         guideOpen = GuideState.decode(guidePrefs.getString("state", null)).showAutomatically
         tipsVisible = guidePrefs.getBoolean("tips_visible", true)
         setContent {
@@ -62,7 +69,11 @@ class MainActivity : ComponentActivity() {
                     if (guideOpen) OnboardingScreen(::finishGuide)
                     else if (settingsOpen) SettingsScreen(appVersion(), ::shareReport, ::openHelp, ::reopenGuide) { settingsOpen = false }
                     else if (file != null) FileScreen(file, ::discoverFile, ::openFile) { picked = null }
-                    else DispatchScreen(incoming, ::discover, ::launch, preferences, studio, ::chooseFile, fileNotice, { settingsOpen = true }, tipsVisible, ::dismissTips, ::finish)
+                    else key(profile) {
+                        val preferences = remember(profile) { PreferenceStore(this@MainActivity, profile) }
+                        val studio = remember(profile) { RuleStore(this@MainActivity, profile) }
+                        DispatchScreen(incoming, ::discover, ::launch, preferences, studio, profile, ::switchProfile, ::chooseFile, fileNotice, { settingsOpen = true }, tipsVisible, ::dismissTips, ::finish)
+                    }
                 }
             }
         }
@@ -164,7 +175,9 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, preferences: PreferenceStore, studio: RuleStore, chooseFile: () -> Unit, fileNotice: String, openSettings: () -> Unit, tipsVisible: Boolean, dismissTips: () -> Unit, cancel: () -> Unit) {
+private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, preferences: PreferenceStore, studio: RuleStore, profile: DispatchProfile, switchProfile: (DispatchProfile) -> Boolean, chooseFile: () -> Unit, fileNotice: String, openSettings: () -> Unit, tipsVisible: Boolean, dismissTips: () -> Unit, cancel: () -> Unit) {
+    var profileMenu by remember { mutableStateOf(false) }
+    var profileNotice by remember { mutableStateOf("") }
     var input by remember { mutableStateOf(initial) }
     var link by remember { mutableStateOf<WebLink?>(WebLink.parse(initial)) }
     var handlers by remember { mutableStateOf(link?.let(discover).orEmpty()) }
@@ -199,6 +212,19 @@ private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>
             item {
                 OutlinedButton(onClick = chooseFile, modifier = Modifier.fillMaxWidth()) { Text("Choose a file") }
                 if (fileNotice.isNotEmpty()) Text(fileNotice, color = MaterialTheme.colorScheme.error)
+                Box {
+                    OutlinedButton(onClick = { profileMenu = true }, modifier = Modifier.fillMaxWidth()) { Text("Profile: ${profile.title}") }
+                    DropdownMenu(expanded = profileMenu, onDismissRequest = { profileMenu = false }) {
+                        DispatchProfile.entries.forEach { choice ->
+                            DropdownMenuItem(text = { Text(choice.title) }, onClick = {
+                                profileMenu = false
+                                if (choice != profile && !switchProfile(choice)) profileNotice = "Profile could not be switched."
+                            })
+                        }
+                    }
+                }
+                Text("Profiles separate local routing preferences and rules, not user accounts.", style = MaterialTheme.typography.bodySmall)
+                if (profileNotice.isNotEmpty()) Text(profileNotice, color = MaterialTheme.colorScheme.error)
                 TextButton(onClick = openSettings) { Text("Settings") }
                 if (tipsVisible) {
                     Text("Tip: choose a file to open a document, or find compatible apps for a web link.", style = MaterialTheme.typography.bodySmall)
@@ -281,7 +307,7 @@ private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>
                         val now = System.currentTimeMillis()
                         val value = PreferenceCodec.create(current.host, target, PreferenceCodec.expiry(now, duration))
                         if (value != null && discover(current).any { it.id == target } && preferences.save(value, now)) {
-                            saved = value; notice = "Preference saved on this device."
+                            saved = value; notice = "Preference saved in ${profile.title}."
                         } else notice = "Could not save preference. The app may be unavailable or the preference limit reached."
                     }, modifier = Modifier.fillMaxWidth()) { Text("Remember selected app") }
                     HorizontalDivider()
@@ -305,7 +331,7 @@ private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>
                         val edited = editingId?.let { edit -> fresh.firstOrNull { it.id == edit && it.host == current.host } }
                         val value = Studio.create(edited?.id ?: java.util.UUID.randomUUID().toString(), current.host, rulePath, id, rulePriority.toIntOrNull() ?: -1, edited?.enabled ?: true)
                         if ((editingId == null || edited != null) && value != null && discover(current).any { it.id == id } && studio.save(value)) {
-                            rules = studio.read(); editingId = null; notice = "Rule saved. Opening still requires confirmation."
+                            rules = studio.read(); editingId = null; notice = "Rule saved in ${profile.title}. Opening still requires confirmation."
                         } else notice = "Rule not saved. Check fields, eligibility or storage limit."
                     }, modifier = Modifier.fillMaxWidth()) { Text(if (editingId == null) "Add rule" else "Save rule changes") }
                     if (editingId != null) TextButton(onClick = { editingId = null; rulePath = "/"; rulePriority = "10" }) { Text("Cancel edit") }
@@ -347,10 +373,10 @@ private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>
             item {
                 TextButton(onClick = { confirmClear = true }) { Text("Clear all remembered apps") }
                 if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false }, title = { Text("Clear remembered apps?") },
-                    text = { Text("This removes all local domain preferences. It does not change Android defaults.") },
+                    text = { Text("This removes remembered apps in ${profile.title} only. It does not change Android defaults or other profiles.") },
                     confirmButton = { TextButton(onClick = {
                         confirmClear = false
-                        if (preferences.clear()) { saved = null; notice = "All preferences removed." } else notice = "Could not clear preferences."
+                        if (preferences.clear()) { saved = null; notice = "Preferences removed from ${profile.title}." } else notice = "Could not clear preferences."
                     }) { Text("Clear") } },
                     dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
             }

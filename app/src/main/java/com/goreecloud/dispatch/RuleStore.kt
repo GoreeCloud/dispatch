@@ -2,8 +2,8 @@ package com.goreecloud.dispatch
 
 import android.content.Context
 
-class RuleStore(context: Context) {
-    private val prefs = context.getSharedPreferences("studio_rules_v1", Context.MODE_PRIVATE)
+class RuleStore(context: Context, profile: DispatchProfile = DispatchProfile.PERSONAL) {
+    private val prefs = context.getSharedPreferences(profile.ruleFile, Context.MODE_PRIVATE)
     fun read(): List<Rule> = prefs.all.entries.mapNotNull { (id, raw) ->
         (raw as? String)?.let { Studio.decode(id, it) }
     }.sortedWith(compareByDescending<Rule> { it.priority }.thenByDescending { it.pathPrefix.length }.thenBy { it.id })

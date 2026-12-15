@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.8 |
+| Internal document revision | rev.9 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:27:58+00:00 |
+| Last edited | 2026-12-15T06:36:03+00:00 |
 | Status | Development preview |
 
 ## Implemented
@@ -45,3 +45,7 @@ Support preview: help and repository links, version information, bounded summary
 ## 0.1.0-dev.7
 
 Onboarding: automatic first-use guide, local completion/dismissal preference, returning-user bypass, contextual dismissible routing tip and explicit revisit from Settings. No account, network or new permissions.
+
+## 0.1.0-dev.8
+
+Profiles: explicit local context selector, persisted active profile, separate preference and rule stores, per-profile clearing and rule edits. Switching discards unsaved selection/draft state and restores the incoming link. This is not a separate authenticated user or Android work profile.

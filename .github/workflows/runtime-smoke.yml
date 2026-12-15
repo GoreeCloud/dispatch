@@ -66,4 +66,5 @@ jobs:
           adb -s emulator-5554 install app/build/outputs/apk/debug/app-debug.apk
           adb -s emulator-5554 install qa-recipient/build/outputs/apk/debug/qa-recipient-debug.apk
           python3 tests/runtime_smoke.py --serial emulator-5554 --confirm-disposable-emulator
+          python3 tests/profile_smoke.py --serial emulator-5554 --confirm-disposable-emulator
           python3 tests/file_smoke.py --serial emulator-5554 --confirm-disposable-emulator

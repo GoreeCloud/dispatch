@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.8 |
+| Internal document revision | rev.9 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:27:58+00:00 |
+| Last edited | 2026-12-15T06:36:03+00:00 |
 | Status | Development preview |
 
 **Your links. Your apps. Your choice.**
@@ -43,3 +43,7 @@ The 0.1.0-dev.6 preview adds Settings > Support, local bug-report composition, r
 ## 0.1.0-dev.7
 
 The 0.1.0-dev.7 preview adds a four-step non-card first-use guide with progress, Back, Continue, Finish and Skip; a contextual dismissible tip, and Settings > View setup guide.
+
+## 0.1.0-dev.8
+
+The 0.1.0-dev.8 preview adds four local routing contexts: Personal, Family, Learning and Development. Each has separate remembered apps and Studio rules. Existing data remains in Personal.

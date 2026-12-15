@@ -120,6 +120,25 @@ def main():
         launch("android.intent.action.MAIN")
         find("Find compatible apps")
         print("PASS fresh-install dismissal and incoming link retained")
+        # The default emulator browser is not guaranteed; use an eligible visible
+        # handler only if the Android image exposes one. Profile switching is
+        # tested regardless, with deterministic file-recipient coverage separate.
+        tap("Profile: Personal")
+        tap("Development")
+        find("Profile: Development")
+        launch("android.intent.action.MAIN")
+        find("Profile: Development")
+        tap("Profile: Development")
+        tap("Family")
+        find("Profile: Family")
+        tap("Profile: Family")
+        tap("Learning")
+        find("Profile: Learning")
+        tap("Profile: Learning")
+        tap("Personal")
+        find("Profile: Personal")
+        print("PASS four local profiles and active profile persistence")
+
     finally:
         shell("am", "force-stop", PACKAGE)
         shell("rm", "-f", "/sdcard/dispatch-smoke.xml")

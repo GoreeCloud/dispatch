@@ -7,5 +7,13 @@
                 <data android:scheme="content" android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
+        <activity android:name=".WebReceiveActivity" android:label="Dispatch QA web recipient" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="example.com"/>
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

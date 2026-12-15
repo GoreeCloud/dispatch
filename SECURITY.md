@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.8 |
+| Internal document revision | rev.9 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:27:58+00:00 |
+| Last edited | 2026-12-15T06:36:03+00:00 |
 | Status | Development preview |
 
 Development preview: local HTTP(S) handling and explicit eligible component selection; no server or accepted release. No Internet permission is declared. No arbitrary external file-intent forwarding or nested intent parsing implemented; selected-document grants are described below. Treat links, files, shared text, intent data and imports as untrusted. Validate eligible schemes and target capabilities; reject unsafe or unsupported requests, redact diagnostics, preserve signed and auth-sensitive URLs and use scoped temporary URI grants. No root, hidden interception, arbitrary intent execution, cross-profile escape or automatic install. Local inspection by default; optional redirect checks need consent and safe network boundaries. Device handoff requires explicit scoped enrollment, revocation and receive consent; no remote arbitrary execution.
@@ -34,3 +34,7 @@ Support drafts remain in memory until the user explicitly shares or discards the
 ## 0.1.0-dev.7
 
 First-run guidance stores only a versioned completion/dismissal enum and tip visibility in app-private preferences. The guide does not request permissions, transmit information, or automatically launch a handler. Incoming web links remain in memory during setup.
+
+## 0.1.0-dev.8
+
+Personal retains the legacy stores; Family, Learning and Development use distinct fixed app-private namespaces. No automatic copying, cross-profile rule fallback, user authentication, cross-user access or security-boundary claim. The currently selected profile controls rule and preference writes and clearing. Switching resets transient routing state.

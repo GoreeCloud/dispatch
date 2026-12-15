@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.8 |
+| Internal document revision | rev.9 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:27:58+00:00 |
+| Last edited | 2026-12-15T06:36:03+00:00 |
 | Status | Development preview |
 
 | Milestone | Acceptance |
@@ -43,3 +43,7 @@ Support initial local composer and explicit share-sheet handoff implemented; dir
 ## 0.1.0-dev.7
 
 First-run guide and initial contextual tip implemented. Hosted runtime, visual quality, accessibility, localization and full shared GoreeCloud UI integration remain outstanding.
+
+## 0.1.0-dev.8
+
+Initial four-profile routing state implemented. Actual rule/preference isolation across restart, profile migration, custom profiles, scoped sync, multi-user identity and accessibility require further qualification.
