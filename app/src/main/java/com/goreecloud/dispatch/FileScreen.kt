@@ -19,7 +19,7 @@ fun FileScreen(file: FileRoute, discover: (FileRoute) -> List<Handler>,
             item {
                 Text("Open selected file", style = MaterialTheme.typography.headlineLarge)
                 Text("Type: ${file.mime}")
-                Text("Only this selected file is shared with your chosen application. Read-only access; no saved file history.")
+                Text("Dispatch passes temporary read access to this selected file only. The recipient may retain a copy or already have other access. No saved file history.")
                 if (handlers.isEmpty()) Text("No compatible application found, or file access expired.")
             }
             items(handlers, key = { it.id }) { handler ->

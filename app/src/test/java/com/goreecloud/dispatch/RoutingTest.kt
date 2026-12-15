@@ -29,4 +29,9 @@ class RoutingTest {
     @Test fun missingRuleTargetPrompts() { assertEquals(Reason.UNAVAILABLE, Routing.resolve(link, handlers, emptySet(), listOf(rule(target = "missing"))).reason) }
     @Test fun selfExcluded() { assertEquals(Reason.NO_HANDLER, Routing.resolve(link, handlers, setOf("a", "b")).reason) }
     @Test fun deterministicCandidates() { assertEquals(Routing.resolve(link, handlers, emptySet()), Routing.resolve(link, handlers.reversed() + handlers.first(), emptySet())) }
+    @Test fun sharedHandlerEligibility() {
+        val input = listOf(Handler("b","B"), Handler("a","Z"), Handler("a","A"), Handler("","Invalid"), Handler("self","Self"))
+        assertEquals(listOf(Handler("a","A"),Handler("b","B")), Routing.eligibleHandlers(input, setOf("self")))
+        assertEquals(Routing.eligibleHandlers(input, setOf("self")), Routing.eligibleHandlers(input.reversed(), setOf("self")))
+    }
 }

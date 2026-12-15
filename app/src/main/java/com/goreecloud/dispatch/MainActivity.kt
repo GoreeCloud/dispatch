@@ -169,7 +169,7 @@ class MainActivity : ComponentActivity() {
     private fun fileIntent(file: FileRoute) = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(file.uri), file.mime)
     private fun discoverFile(file: FileRoute): List<Handler> {
         if (!readGranted(Uri.parse(file.uri))) return emptyList()
-        return discoverIntent(fileIntent(file))
+        return Routing.eligibleHandlers(discoverIntent(fileIntent(file)))
     }
     private fun openFile(file: FileRoute, id: String): Boolean {
         val uri = Uri.parse(file.uri)
@@ -177,6 +177,7 @@ class MainActivity : ComponentActivity() {
         val component = ComponentName.unflattenFromString(id) ?: return false
         if (component.packageName == packageName) return false
         return try {
+            if (SharedFile.verified(file, contentResolver.getType(uri), readGranted(uri)) == null) return false
             val intent = fileIntent(file).setComponent(component)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             intent.clipData = ClipData.newRawUri("Selected file", uri)
@@ -184,7 +185,7 @@ class MainActivity : ComponentActivity() {
             picked = null
             finish()
             true
-        } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
+        } catch (_: RuntimeException) { false }
     }
     private fun viewIntent(link: WebLink) =
         Intent(Intent.ACTION_VIEW, Uri.parse(link.original)).addCategory(Intent.CATEGORY_BROWSABLE)

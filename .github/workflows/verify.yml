@@ -34,6 +34,7 @@ jobs:
               assert 'Internal document revision' in text and 'Last edited' in text
           assert 'Apache License' in Path('LICENSE').read_text(encoding='utf-8')
           PY
+      - run: python3 tests/backup_policy.py
       - run: gradle --no-daemon --max-workers=2 :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
       - name: Inspect debug package
         run: |

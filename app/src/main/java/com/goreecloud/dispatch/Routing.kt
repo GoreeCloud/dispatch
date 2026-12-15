@@ -30,10 +30,13 @@ enum class Reason { EXPLICIT, RULE, CHOOSE, AMBIGUOUS, UNAVAILABLE, NO_HANDLER }
 data class Decision(val targetId: String?, val reason: Reason, val candidates: List<Handler>)
 
 object Routing {
+    fun eligibleHandlers(handlers: List<Handler>, selfIds: Set<String> = emptySet()): List<Handler> =
+        handlers.filter { it.id.isNotBlank() && it.id !in selfIds }
+            .sortedWith(compareBy<Handler>({ it.id }, { it.label })).distinctBy { it.id }
+
     fun resolve(link: WebLink, handlers: List<Handler>, selfIds: Set<String>, rules: List<Rule> = emptyList(),
                 explicit: String? = null, now: Long = 0): Decision {
-        val eligible = handlers.filter { it.id.isNotBlank() && it.id !in selfIds }
-            .sortedWith(compareBy<Handler>({ it.id }, { it.label })).distinctBy { it.id }
+        val eligible = eligibleHandlers(handlers, selfIds)
         val ids = eligible.map { it.id }.toSet()
         fun result(id: String?, reason: Reason) = Decision(id, reason, eligible)
         if (eligible.isEmpty()) return result(null, Reason.NO_HANDLER)
