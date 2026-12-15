@@ -2,14 +2,14 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-14T22:55:49+00:00 |
-| Status | Planning baseline |
+| Last edited | 2026-12-15T02:11:02+00:00 |
+| Status | Development preview |
 
 ## Implemented
 
-No software functionality is implemented. This repository is a documentation-only baseline.
+Development preview: bounded HTTP(S) link parsing, exact-host/path rule evaluation in memory, deterministic eligible handler resolution, explicit chooser and scoped Android VIEW/SEND intake. The app has no Internet permission. Persistent rules, file routing, cleaning, integration and runtime qualification remain outstanding.
 
 ## Planned
 

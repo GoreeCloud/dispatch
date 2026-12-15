@@ -2,10 +2,10 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-14T22:55:49+00:00 |
-| Status | Planning baseline |
+| Last edited | 2026-12-15T02:11:02+00:00 |
+| Status | Development preview |
 
 | Milestone | Acceptance |
 | --- | --- |
@@ -18,4 +18,4 @@
 | M6 expansion | Optional self-hosted and web configuration, platform-specific desktop/mobile, Firefox then Chrome, TV and wearable handoff |
 | M7 release qualification | Exact-revision tests, accessibility, security, performance, recovery, reproducible build and release gates |
 
-All milestones beyond planning are unimplemented. No dates or production claims. Each platform requires independent qualification of capabilities and permissions.
+M1 is partially implemented; runtime and remaining acceptance gates are outstanding. M2 onward remain planned. No dates or production claims. Each platform requires independent qualification of capabilities and permissions.

@@ -2,14 +2,14 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-14T22:55:49+00:00 |
-| Status | Planning baseline |
+| Last edited | 2026-12-15T02:11:02+00:00 |
+| Status | Development preview |
 
 **Your links. Your apps. Your choice.**
 
-Dispatch is an open-source, local-first universal link, file and application routing utility designed around native operating-system capabilities, user choice and privacy. This repository currently contains planning documentation only; no runnable application, service, package, release or deployment exists.
+Dispatch is an open-source, local-first universal link, file and application routing utility designed around native operating-system capabilities, user choice and privacy. The development branch introduces a native Android debug application for HTTP(S) links and eligible handler selection. No accepted release, service or deployment exists.
 
 The first target is native Android (Kotlin and Jetpack Compose). Users will be able to choose compatible handlers, remember or reset preferences, define routing rules and inspect or clean supported links. Android's verified App Links, platform visibility and permission constraints apply; universal interception is not promised.
 

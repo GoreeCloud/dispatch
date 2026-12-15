@@ -1,4 +1,4 @@
-name: Documentation verification
+name: Android verification
 on:
   pull_request:
   push:
@@ -8,9 +8,23 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - name: Validate planning documentation
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          gradle-version: '9.4.1'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: platform-tools
+      - run: sdkmanager --install "platforms;android-37.1" "build-tools;36.0.0"
+      - name: Validate documentation
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -19,6 +33,13 @@ jobs:
               assert text.startswith('# ')
               assert 'Internal document revision' in text and 'Last edited' in text
           assert 'Apache License' in Path('LICENSE').read_text(encoding='utf-8')
-          assert 'documentation-only baseline' in Path('docs/FEATURES.md').read_text(encoding='utf-8')
-          print('Planning document checks passed; no runtime tests.')
           PY
+      - run: gradle --no-daemon --max-workers=2 :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
+      - name: Inspect debug package
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions app/build/outputs/apk/debug/app-debug.apk > permissions.txt
+          cat permissions.txt
+          if grep -q 'android.permission.INTERNET' permissions.txt; then exit 1; fi
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
