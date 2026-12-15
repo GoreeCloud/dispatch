@@ -71,6 +71,20 @@ def main():
               "-a", "android.intent.action.SEND_MULTIPLE", "-t", "text/plain")
         find("Multiple shared files are not supported yet. Choose one document.", scroll=True)
         print("PASS unsupported multiple-item intake")
+        start("qa.SLOW")
+        find("Checking file access")
+        tap("Cancel")
+        find("Find compatible apps")
+        time.sleep(10)
+        assert not any(n.get("text") == "Open selected file" for n in snapshot().iter("node"))
+        print("PASS slow-provider cancellation and stale-result suppression")
+        start("qa.SLOW")
+        find("Checking file access")
+        find("Shared file not accepted. Select one supported file with read access.", scroll=True)
+        time.sleep(5)
+        assert not any(n.get("text") == "Open selected file" for n in snapshot().iter("node"))
+        print("PASS bounded provider wait and late-result suppression")
+
     finally:
         for package in (PACKAGE, RECIPIENT, SOURCE):
             shell("am", "force-stop", package)

@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.11 |
+| Internal document revision | rev.12 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T07:09:44+00:00 |
+| Last edited | 2026-12-15T07:42:01+00:00 |
 | Status | Development preview |
 
 Development preview: local HTTP(S) handling and explicit eligible component selection; no server or accepted release. No Internet permission is declared. No arbitrary external file-intent forwarding or nested intent parsing implemented; selected-document grants are described below. Treat links, files, shared text, intent data and imports as untrusted. Validate eligible schemes and target capabilities; reject unsafe or unsupported requests, redact diagnostics, preserve signed and auth-sensitive URLs and use scoped temporary URI grants. No root, hidden interception, arbitrary intent execution, cross-profile escape or automatic install. Local inspection by default; optional redirect checks need consent and safe network boundaries. Device handoff requires explicit scoped enrollment, revocation and receive consent; no remote arbitrary execution.
@@ -48,3 +48,7 @@ External shared file intake accepts only a single bounded content URI with expli
 Android automatic backup remains disabled; explicit legacy full-backup, cloud-backup and device-transfer exclusions cover all nine documented storage domains. The static configuration regression tests verify these rules. See [Android Auto Backup](https://developer.android.com/identity/data/autobackup). No cross-platform transfer is configured; platform-specific backup and restore behavior still requires device qualification. Explicit user-controlled export/recovery is not implemented. File handler results are deduplicated by component, and the read grant and provider-reported MIME are checked again before opening. A recipient may retain a copy or possess other permissions; a read-only grant is not a digital rights management restriction. Provider checks remain synchronous and are not content verification.
 
 For a manually requested web chooser, query matching DEFAULT activities using the documented MATCH_ALL option to avoid narrowing the result to a preferred browser. Existing scoped package visibility remains unchanged; self, disabled and non-exported handlers remain excluded, and launch rechecks eligibility. Android still enforces permissions and verified app-link behavior before Dispatch receives a link. This does not change system defaults. Hosted qualification pending.
+
+## 0.1.0-dev.10
+
+Provider MIME lookups and read-grant checks during intake and final handoff run in a shared two-worker pool with a bounded two-task queue. Main-thread request generation rejects superseded, timed-out and cancelled results. A five-second UI wait bound is not a guarantee that the OS provider transaction terminates; blocked workers may remain occupied, and further requests fail safely. No automatic handoff after leaving the foreground. No persistence or extra permissions. Picker results invalidated on new incoming intent; rotation may require picking again.

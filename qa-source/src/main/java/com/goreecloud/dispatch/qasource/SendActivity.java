@@ -12,11 +12,11 @@ public final class SendActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         String scenario = getIntent().getAction();
-        Uri uri = FixtureProvider.FIXTURE;
+        Uri uri = "qa.SLOW".equals(scenario) ? FixtureProvider.SLOW : FixtureProvider.FIXTURE;
         Intent outgoing;
         if ("qa.SEND".equals(scenario)) {
             outgoing = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri);
-        } else if ("qa.VIEW".equals(scenario) || "qa.NO_GRANT".equals(scenario) || "qa.MISMATCH".equals(scenario)) {
+        } else if ("qa.VIEW".equals(scenario) || "qa.NO_GRANT".equals(scenario) || "qa.MISMATCH".equals(scenario) || "qa.SLOW".equals(scenario)) {
             outgoing = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "qa.MISMATCH".equals(scenario) ? "image/png" : "text/plain");
         } else { finish(); return; }
         if (!"qa.NO_GRANT".equals(scenario)) {

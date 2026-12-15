@@ -72,8 +72,14 @@ jobs:
           for suite in runtime_smoke profile_smoke file_smoke shared_file_smoke; do
             echo "Running independent suite: $suite"
             adb -s emulator-5554 shell pm clear com.goreecloud.dispatch | grep -qx Success
+            # All inputs and applications in this disposable AVD are synthetic.
+            adb -s emulator-5554 logcat -b crash -c
             if ! python3 -u "tests/$suite.py" --serial emulator-5554 --confirm-disposable-emulator; then
               echo "::error::Suite $suite failed"
+              echo "Bounded synthetic emulator crash diagnostics:"
+              adb -s emulator-5554 logcat -b crash -d -t 120 || true
+              echo "Current foreground activity:"
+              adb -s emulator-5554 shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -10 || true
               result=1
             fi
           done

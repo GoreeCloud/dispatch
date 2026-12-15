@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.10 |
+| Internal document revision | rev.11 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T06:43:09+00:00 |
+| Last edited | 2026-12-15T07:42:01+00:00 |
 | Status | Development preview |
 
 ## Implemented
@@ -53,3 +53,7 @@ Profiles: explicit local context selector, persisted active profile, separate pr
 ## 0.1.0-dev.9
 
 Single-file SEND and content VIEW intake: validate one content URI, exact matching clip/stream, explicit and actual read grant, supported matching provider MIME, no nested-intent or prefix grants. Multiple items are not supported; invalid inputs receive clear feedback.
+
+## 0.1.0-dev.10
+
+File provider checks: bounded worker pool, five-second wait limit, cancel and back handling, stale-result rejection, and final user-confirmed read/MIME revalidation.
