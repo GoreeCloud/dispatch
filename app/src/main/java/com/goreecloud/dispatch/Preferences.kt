@@ -9,9 +9,10 @@ data class SavedPreference(val host: String, val targetId: String, val expiresAt
 object PreferenceCodec {
     const val MAX_RECORDS = 256
     private val componentPattern = Regex("[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+/[A-Za-z0-9_.$]+")
+    fun validTarget(target: String): Boolean = target.length <= 512 && componentPattern.matches(target)
     fun validHost(host: String): Boolean = WebLink.parse("https://$host/")?.let { it.host == host && it.rawPath == "/" && !host.contains(':') && !host.contains('/') && !host.contains('?') && !host.contains('#') } == true
     fun create(host: String, target: String, expiresAt: Long?): SavedPreference? {
-        if (!validHost(host) || target.length > 512 || !componentPattern.matches(target) || (expiresAt != null && expiresAt <= 0)) return null
+        if (!validHost(host) || !validTarget(target) || (expiresAt != null && expiresAt <= 0)) return null
         return SavedPreference(host, target, expiresAt)
     }
     fun encode(preference: SavedPreference): String = "1|${preference.targetId}|${preference.expiresAt ?: ""}"
