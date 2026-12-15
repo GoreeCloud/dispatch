@@ -2,10 +2,10 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-14T22:55:49+00:00 |
-| Status | Planning baseline |
+| Last edited | 2026-12-15T02:11:02+00:00 |
+| Status | Development preview |
 
 I intend Dispatch to make eligible link and file routing predictable, transparent, reversible and private. Evaluate LinkSheet, Open Link With: Redux, URLCheck, Sidestep and Better Open With for relevant capability and user needs. Complete source, license, dependency and attributable issue audits before reuse. Do not claim competitor defects or superiority without evidence.
 
