@@ -193,8 +193,13 @@ class MainActivity : ComponentActivity() {
     private fun discover(link: WebLink): List<Handler> = discoverIntent(viewIntent(link))
     private fun discoverIntent(intent: Intent): List<Handler> {
         return try {
+            // The user is explicitly choosing an app, not resolving the OS default.
+            // Keep package visibility, the DEFAULT category and exported/enabled checks.
+            val web = intent.action == Intent.ACTION_VIEW &&
+                intent.data?.scheme?.lowercase(java.util.Locale.ROOT) in setOf("http", "https")
+            val flags = PackageManager.MATCH_DEFAULT_ONLY or (if (web) PackageManager.MATCH_ALL else 0)
             @Suppress("DEPRECATION")
-            packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            packageManager.queryIntentActivities(intent, flags)
                 .mapNotNull { entry ->
                     val info = entry.activityInfo
                     if (info.packageName == packageName || !info.exported || !info.enabled || !info.applicationInfo.enabled) null

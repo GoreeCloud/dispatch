@@ -88,8 +88,14 @@ def main():
         find("Profile: Personal")
         # Query resolution in the disposable shell is diagnostic; the UI must
         # still expose and launch the exact synthetic recipient.
-        print(shell("cmd", "package", "query-activities", "--brief", "-a", "android.intent.action.VIEW",
-                    "-c", "android.intent.category.BROWSABLE", "-d", URL), flush=True)
+        for flags in ("0x10000", "0x30000"):
+            matches = shell("cmd", "package", "query-activities", "--brief", "--query-flags", flags,
+                            "-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE", "-d", URL)
+            print("Fixture query flags " + flags + ": " + matches, flush=True)
+            if flags == "0x30000" and RECIPIENT + "/.WebReceiveActivity" not in matches and RECIPIENT + "/" + RECIPIENT + ".WebReceiveActivity" not in matches:
+                raise AssertionError("Synthetic web recipient absent from matching activities")
+        # Ensure an actual preferred app is selected, not merely a label.
+        # Both the initial selection and the final handoff must use the fixture.
         tap(RECIPIENT)
         tap("Remember selected app")
         find("Preference saved in Personal.")
@@ -107,6 +113,9 @@ def main():
         switch("Personal", "Family")
         find("No eligible rule suggestion.")
         find(LABEL)
+        # The Family context must have no saved preference for this host.
+        controls = snapshot()
+        assert not any(n.get("text") == "Forget this domain" for n in controls.iter("node"))
         find("0 of 128 · 0 conflicting rules")
         launch()
         find("Profile: Family")
