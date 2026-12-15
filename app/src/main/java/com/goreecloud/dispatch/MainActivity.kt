@@ -21,13 +21,14 @@ class MainActivity : ComponentActivity() {
     private var incoming by mutableStateOf("")
     private var revision by mutableIntStateOf(0)
     private val preferences by lazy { PreferenceStore(this) }
+    private val studio by lazy { RuleStore(this) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         receive(intent)
         setContent {
             MaterialTheme {
-                key(revision) { DispatchScreen(incoming, ::discover, ::launch, preferences, ::finish) }
+                key(revision) { DispatchScreen(incoming, ::discover, ::launch, preferences, studio, ::finish) }
             }
         }
     }
@@ -74,7 +75,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, preferences: PreferenceStore, cancel: () -> Unit) {
+private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>, launch: (WebLink, String) -> Boolean, preferences: PreferenceStore, studio: RuleStore, cancel: () -> Unit) {
     var input by remember { mutableStateOf(initial) }
     var link by remember { mutableStateOf<WebLink?>(WebLink.parse(initial)) }
     var handlers by remember { mutableStateOf(link?.let(discover).orEmpty()) }
@@ -85,18 +86,24 @@ private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>
     var notice by remember { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
     var useCleaned by remember { mutableStateOf(false) }
+    var rules by remember { mutableStateOf(studio.read()) }
+    var rulePath by remember { mutableStateOf("/") }
+    var rulePriority by remember { mutableStateOf("10") }
+    var editingId by remember { mutableStateOf<String?>(null) }
+    var removeId by remember { mutableStateOf<String?>(null) }
+    val conflicts = remember(rules) { Studio.conflictIds(rules) }
     val inspected = remember(link) { link?.let(Lens::inspect) }
     Scaffold(topBar = {}, contentWindowInsets = WindowInsets.safeDrawing) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { Spacer(Modifier.height(16.dp)); Text("Dispatch", style = MaterialTheme.typography.headlineLarge); Text("Your links. Your apps. Your choice.") }
             item {
-                OutlinedTextField(value = input, onValueChange = { if (it.length <= 8192) { input = it; link = null; handlers = emptyList(); error = ""; selected = null; saved = null; notice = ""; useCleaned = false } },
+                OutlinedTextField(value = input, onValueChange = { if (it.length <= 8192) { input = it; link = null; handlers = emptyList(); error = ""; selected = null; saved = null; notice = ""; useCleaned = false; editingId = null } },
                     label = { Text("Web link") }, modifier = Modifier.fillMaxWidth(), singleLine = true, isError = error.isNotEmpty())
                 Button(onClick = {
                     val parsed = WebLink.parse(input)
                     link = parsed
                     handlers = parsed?.let(discover).orEmpty()
-                    saved = parsed?.let { preferences.read(it.host, System.currentTimeMillis()) }; selected = null; notice = ""; useCleaned = false
+                    saved = parsed?.let { preferences.read(it.host, System.currentTimeMillis()) }; selected = null; notice = ""; useCleaned = false; editingId = null; rules = studio.read()
                     error = if (parsed == null) "Enter one supported HTTP or HTTPS link." else ""
                 }, modifier = Modifier.fillMaxWidth()) { Text("Find compatible apps") }
             }
@@ -129,15 +136,20 @@ private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>
                     }
                 }
                 val active = saved?.takeIf { it.active(System.currentTimeMillis()) }
-                val decision = Routing.resolve(current, handlers, emptySet(), listOfNotNull(active?.asRule()), now = System.currentTimeMillis())
+                val decision = Studio.simulate(current, handlers, rules, active, System.currentTimeMillis())
                 val choices = decision.candidates.sortedByDescending { it.id == decision.targetId }
                 item {
                     Text("Open with", style = MaterialTheme.typography.titleLarge)
                     Text("Destination: ${current.host} · ${if (useCleaned) "Cleaned link" else "Original link"}", style = MaterialTheme.typography.bodyMedium)
                     if (choices.isEmpty()) Text("No compatible app found. Android may restrict visible handlers.")
                     else Text("Choose an application. Dispatch does not change system defaults.")
+                    Text(when (decision.reason) {
+                        Reason.RULE -> "Suggested app is listed first. Confirm to open."
+                        Reason.AMBIGUOUS -> "Conflicting rules. Choose manually."
+                        Reason.UNAVAILABLE -> "Suggested app unavailable. Choose manually."
+                        else -> "No eligible rule suggestion."
+                    })
                     if (active != null) {
-                        Text(if (decision.targetId != null) "Remembered app is listed first. Confirm to open." else "Remembered app unavailable. Choose another.")
                         TextButton(onClick = {
                             if (preferences.forget(current.host)) { saved = null; notice = "Preference removed." } else notice = "Could not remove preference."
                         }) { Text("Forget this domain") }
@@ -174,7 +186,64 @@ private fun DispatchScreen(initial: String, discover: (WebLink) -> List<Handler>
                             saved = value; notice = "Preference saved on this device."
                         } else notice = "Could not save preference. The app may be unavailable or the preference limit reached."
                     }, modifier = Modifier.fillMaxWidth()) { Text("Remember selected app") }
+                    HorizontalDivider()
+                    Text("Dispatch Studio", style = MaterialTheme.typography.titleLarge)
+                    Text("Exact domain: ${current.host}. Path prefix matches whole segments. Use / for all paths.")
+                    Text("Rule paths are stored on this device. Do not include secret or personal path segments.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(value = rulePath, onValueChange = { if (it.length <= 256) rulePath = it },
+                        label = { Text("Path prefix") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = rulePriority, onValueChange = { if (it.length <= 3) rulePriority = it },
+                        label = { Text("Priority (0–100)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    val target = selected
+                    val editingRule = rules.firstOrNull { it.id == editingId }
+                    val draft = target?.let { Studio.create(editingId ?: "00000000-0000-0000-0000-000000000001", current.host, rulePath, it, rulePriority.toIntOrNull() ?: -1, editingRule?.enabled ?: true) }
+                    if (draft != null) {
+                        val preview = Studio.simulate(current, handlers, rules.filterNot { it.id == editingId } + draft, active, System.currentTimeMillis())
+                        Text("Dry run: ${preview.reason.name.lowercase()} · ${choices.firstOrNull { it.id == preview.targetId }?.label ?: "manual selection"}")
+                    }
+                    OutlinedButton(enabled = draft != null, onClick = {
+                        val id = selected ?: return@OutlinedButton
+                        val fresh = studio.read()
+                        val edited = editingId?.let { edit -> fresh.firstOrNull { it.id == edit && it.host == current.host } }
+                        val value = Studio.create(edited?.id ?: java.util.UUID.randomUUID().toString(), current.host, rulePath, id, rulePriority.toIntOrNull() ?: -1, edited?.enabled ?: true)
+                        if ((editingId == null || edited != null) && value != null && discover(current).any { it.id == id } && studio.save(value)) {
+                            rules = studio.read(); editingId = null; notice = "Rule saved. Opening still requires confirmation."
+                        } else notice = "Rule not saved. Check fields, eligibility or storage limit."
+                    }, modifier = Modifier.fillMaxWidth()) { Text(if (editingId == null) "Add rule" else "Save rule changes") }
+                    if (editingId != null) TextButton(onClick = { editingId = null; rulePath = "/"; rulePriority = "10" }) { Text("Cancel edit") }
                 }
+            }
+            item {
+                Text("Saved routing rules", style = MaterialTheme.typography.titleLarge)
+                Text("${rules.size} of ${Studio.LIMIT} · ${conflicts.size} conflicting rules")
+            }
+            items(rules, key = { "rule:" + it.id }) { rule ->
+                Column(Modifier.fillMaxWidth()) {
+                    Text("${rule.host}${rule.pathPrefix} · priority ${rule.priority}")
+                    Text(rule.targetId, style = MaterialTheme.typography.bodySmall)
+                    if (rule.id in conflicts) Text("Conflict: equal priority and path", color = MaterialTheme.colorScheme.error)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            val fresh = studio.read().firstOrNull { it.id == rule.id }
+                            if (fresh != null && studio.save(fresh.copy(enabled = !fresh.enabled))) rules = studio.read()
+                            else notice = "Could not update rule."
+                        }) { Text(if (rule.enabled) "Disable" else "Enable") }
+                        TextButton(enabled = link?.host == rule.host && handlers.any { it.id == rule.targetId }, onClick = {
+                            editingId = rule.id; rulePath = rule.pathPrefix; rulePriority = rule.priority.toString(); selected = rule.targetId
+                        }) { Text("Edit") }
+                        TextButton(onClick = { removeId = rule.id }) { Text("Delete") }
+                    }
+                }
+            }
+            item {
+                if (removeId != null) AlertDialog(onDismissRequest = { removeId = null }, title = { Text("Delete routing rule?") },
+                    text = { Text("Only the selected local rule will be removed.") },
+                    confirmButton = { TextButton(onClick = {
+                        val id = removeId; removeId = null
+                        if (id != null && studio.delete(id)) { rules = studio.read(); if (editingId == id) editingId = null; notice = "Rule deleted." }
+                        else notice = "Could not delete rule."
+                    }) { Text("Delete") } },
+                    dismissButton = { TextButton(onClick = { removeId = null }) { Text("Cancel") } })
             }
             if (notice.isNotEmpty()) item { Text(notice) }
             item {

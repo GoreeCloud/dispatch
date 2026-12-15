@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.4 |
+| Internal document revision | rev.5 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:20:01+00:00 |
+| Last edited | 2026-12-15T02:25:22+00:00 |
 | Status | Development preview |
 
 Development preview: local HTTP(S) handling and explicit eligible component selection; no server or accepted release. No Internet permission is declared. No file grants or nested intent parsing implemented. Treat links, files, shared text, intent data and imports as untrusted. Validate eligible schemes and target capabilities; reject unsafe or unsupported requests, redact diagnostics, preserve signed and auth-sensitive URLs and use scoped temporary URI grants. No root, hidden interception, arbitrary intent execution, cross-profile escape or automatic install. Local inspection by default; optional redirect checks need consent and safe network boundaries. Device handoff requires explicit scoped enrollment, revocation and receive consent; no remote arbitrary execution.
@@ -18,3 +18,7 @@ Domain preferences contain the exact domain, component ID and optional expiry on
 ## 0.1.0-dev.3
 
 Lens never performs network requests or automatically alters a URL. Cleanup offered only for unique literal allowlisted tracking names, bounded unambiguous values and no fragment; unknown or mixed query, encoded name, duplicate or ambiguous delimiter is not changed. Original remains available. This is not a guarantee of signed-link detection, URL safety or server equivalence; users must choose explicitly. No new link history or telemetry.
+
+## 0.1.0-dev.4
+
+Studio accepts only validated exact hosts, bounded literal path prefixes and eligible component identifiers; no arbitrary actions or query fields. Rules may contain user-chosen sensitive path segments and are stored locally in private app storage, not independently encrypted. No network, auto-launch, or sync. No claim of runtime qualification.

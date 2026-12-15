@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.4 |
+| Internal document revision | rev.5 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:20:01+00:00 |
+| Last edited | 2026-12-15T02:25:22+00:00 |
 | Status | Development preview |
 
 ## Implemented
@@ -29,3 +29,7 @@ Development preview 0.1.0-dev.2: exact-domain local preferred component, permane
 ## 0.1.0-dev.3
 
 Dispatch Lens development preview: local query inspection, recognized tracking-only cleanup candidate, original/cleaned choice, preserved mixed or ambiguous queries, and re-evaluation of eligible handlers. No network lookup or automatic rewrite.
+
+## 0.1.0-dev.4
+
+Studio preview: create rules for the current domain and eligible selected component, specify literal path prefix and priority 0–100, simulate, edit with matching current link/eligible component, enable/disable and delete with confirmation. Rules precede remembered preferences; equal-priority/equal-path different-target conflicts and unavailable targets prompt manual selection. Maximum 128 local rules.

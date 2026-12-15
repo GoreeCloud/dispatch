@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.4 |
+| Internal document revision | rev.5 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T02:20:01+00:00 |
+| Last edited | 2026-12-15T02:25:22+00:00 |
 | Status | Development preview |
 
 **Your links. Your apps. Your choice.**
@@ -27,3 +27,7 @@ The 0.1.0-dev.2 preview adds device-local exact-domain preferred apps, one-hour/
 ## 0.1.0-dev.3
 
 The 0.1.0-dev.3 preview introduces Dispatch Lens: offline inspection and optional cleanup of queries containing only recognized tracking fields. Original remains selected by default.
+
+## 0.1.0-dev.4
+
+The 0.1.0-dev.4 preview adds Dispatch Studio: local exact-domain/path rules, priority, rule simulation and conflict warnings. No automatic launch.
