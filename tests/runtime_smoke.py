@@ -5,6 +5,8 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
+from smoke_diagnostics import report
+
 PACKAGE = "com.goreecloud.dispatch"
 ACTIVITY = PACKAGE + "/.MainActivity"
 
@@ -50,9 +52,6 @@ def main():
             elif 7 <= attempt <= 10:
                 shell("input", "swipe", "540", "750", "540", "1450", "350")
             time.sleep(0.7)
-        observed = [(n.get("package"), n.get("text"), n.get("content-desc"))
-                    for n in root.iter("node") if n.get("text") or n.get("content-desc")]
-        print("Synthetic UI controls:", observed[:60], flush=True)
         raise AssertionError("Expected visible control: " + text)
 
     def tap(text):
@@ -142,6 +141,9 @@ def main():
         find("Profile: Personal")
         print("PASS four local profiles and active profile persistence")
 
+    except Exception:
+        report(shell)
+        raise
     finally:
         shell("am", "force-stop", PACKAGE)
         shell("rm", "-f", "/sdcard/dispatch-smoke.xml")
