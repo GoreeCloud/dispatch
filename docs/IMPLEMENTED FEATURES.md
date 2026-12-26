@@ -1,0 +1,36 @@
+# Dispatch implemented features
+
+| Document control | Value |
+| --- | --- |
+| Internal document revision | rev.1 |
+| External document version | 1.0.0 planning edition |
+| Last edited | 2026-12-26T16:42:24+00:00 |
+| Status | Development preview |
+
+These capabilities exist in source on development branches. None is on `main`, released or accepted on a physical device. Platform: Android only.
+
+| Capability | What it does | Since |
+| --- | --- | --- |
+| App chooser | Lists the compatible apps that Android lets Dispatch see for one HTTP or HTTPS link. Opens only the app the user picks | dev.1 |
+| Remembered apps | One preferred app for an exact domain, for one hour, one day or until forgotten. It is suggested, never opened automatically | dev.2 |
+| Dispatch Lens | Shows the parts of a link on the device. Offers a cleaned copy only when every query field is a known tracking field | dev.3 |
+| Dispatch Studio | Up to 128 rules by exact domain and path prefix, with priority 0–100, a dry run, editing, switching off and deletion. Conflicts ask the user | dev.4 |
+| File routing | One PDF, text, JPEG, PNG, WebP, MP3 or MP4 file, passed on with temporary read access only | dev.5 |
+| Support | Version, help links and a bug report that the user reviews and shares | dev.6 |
+| First-use guide | Four steps that can be skipped and opened again, and one tip | dev.7 |
+| Profiles | Four separate sets of remembered apps and rules. They are not separate accounts or Android work profiles | dev.8 |
+| Shared files | Accepts one supported file from Android's share and open-with menus | dev.9 |
+| Bounded file checks | Other apps' file providers are asked in the background, with cancel and a five-second limit | dev.10 |
+| Remembered apps by file type | One preferred app for each supported file type in each profile | dev.11 |
+
+## Evidence
+
+Each change runs unit tests, lint, a package check that fails on Internet permission, and four test suites on disposable Android 15 and 16 emulators in GitHub Actions. The result of each revision is on its pull request.
+
+## Known limitations
+
+- Android opens verified App Links directly, before Dispatch can offer a choice.
+- One file at a time. The file type is what the providing app declares, not a check of the content.
+- Rules and remembered apps are in private app storage without separate encryption. They are not synchronized, backed up or exportable.
+- Dispatch has no approved icon yet, so it may not be installed or deployed.
+- Accessibility, physical devices, performance and recovery are untested.
