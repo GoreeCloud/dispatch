@@ -145,6 +145,8 @@ def main():
         find("PASS synthetic web handoff", package=RECIPIENT, scroll=False)
         print("PASS opens only after a tap")
         start(CLEAN)
+        find("Open in " + FIRST)
+        print("PASS the same link asks again after it was opened")
         tap("Put " + FIRST + " first for this site")
         absent("First for this site")
         print("PASS the first place can be taken back")

@@ -304,7 +304,7 @@ class MainActivity : ComponentActivity() {
             val opened = try {
                 if (valid == null || !readGranted(uri) || discoverFile(file).none { it.id == id }) false
                 else {
-                    val outgoing = fileIntent(file).setComponent(component).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    val outgoing = fileIntent(file).setComponent(component).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                     outgoing.clipData = ClipData.newRawUri("Selected file", uri)
                     startActivity(outgoing)
                     picked = null
@@ -341,7 +341,7 @@ class MainActivity : ComponentActivity() {
         val component = ComponentName.unflattenFromString(id) ?: return false
         if (component.packageName == packageName) return false
         return try {
-            startActivity(viewIntent(link).setComponent(component))
+            startActivity(viewIntent(link).setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             finish()
             true
         } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
