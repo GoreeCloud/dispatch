@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dispatch, for the widget. Source: GoreeCloud/brand-assets products/dispatch/app-icon.svg. Approved artwork: do not redraw. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <path
+        android:fillColor="#4A2818"
+        android:pathData="M34,4H94A30,30 0 0 1 124,34V94A30,30 0 0 1 94,124H34A30,30 0 0 1 4,94V34A30,30 0 0 1 34,4Z" />
+    <clip-path android:pathData="M34,4H94A30,30 0 0 1 124,34V94A30,30 0 0 1 94,124H34A30,30 0 0 1 4,94V34A30,30 0 0 1 34,4Z" />
+    <group
+        android:pivotX="64"
+        android:pivotY="190"
+        android:rotation="-15">
+        <path
+            android:fillColor="#FF9A3D"
+            android:pathData="M53,44H75A13,13 0 0 1 88,57V89A13,13 0 0 1 75,102H53A13,13 0 0 1 40,89V57A13,13 0 0 1 53,44Z" />
+        <path
+            android:fillColor="#4A2818"
+            android:pathData="M51.272,53.848L62.272,60.348A2.5,2.5 0 0 1 62.272,64.652L51.272,71.152A2.5,2.5 0 0 1 47.5,69L47.5,56A2.5,2.5 0 0 1 51.272,53.848Z" />
+    </group>
+    <group
+        android:pivotX="64"
+        android:pivotY="190"
+        android:rotation="15">
+        <path
+            android:fillColor="#4FC3B0"
+            android:pathData="M53,44H75A13,13 0 0 1 88,57V89A13,13 0 0 1 75,102H53A13,13 0 0 1 40,89V57A13,13 0 0 1 53,44Z" />
+        <path
+            android:fillColor="#4A2818"
+            android:fillType="evenOdd"
+            android:pathData="M65.25,61A9.75,9.75 0 1 1 84.75,61A9.75,9.75 0 1 1 65.25,61ZM70.75,61A4.25,4.25 0 1 1 79.25,61A4.25,4.25 0 1 1 70.75,61Z" />
+    </group>
+    <path
+        android:fillColor="#4A2818"
+        android:pathData="M51,20H77A19,19 0 0 1 96,39V81A19,19 0 0 1 77,100H51A19,19 0 0 1 32,81V39A19,19 0 0 1 51,20Z" />
+    <path
+        android:fillColor="#FFF3E2"
+        android:pathData="M51.5,25H76.5A14.5,14.5 0 0 1 91,39.5V80.5A14.5,14.5 0 0 1 76.5,95H51.5A14.5,14.5 0 0 1 37,80.5V39.5A14.5,14.5 0 0 1 51.5,25Z" />
+    <path
+        android:fillColor="#4A2818"
+        android:pathData="M51.955,55.168L46.546,60.577A11.934,11.934 0 0 0 46.546,77.454A11.934,11.934 0 0 0 63.423,77.454L68.832,72.045A3.264,3.264 0 0 0 68.832,67.429A3.264,3.264 0 0 0 64.216,67.429L58.807,72.838A5.406,5.406 0 0 1 51.162,72.838A5.406,5.406 0 0 1 51.162,65.193L56.571,59.784A3.264,3.264 0 0 0 56.571,55.168A3.264,3.264 0 0 0 51.955,55.168ZM59.168,47.955L64.577,42.546A11.934,11.934 0 0 1 81.454,42.546A11.934,11.934 0 0 1 81.454,59.423L76.045,64.832A3.264,3.264 0 0 1 71.429,64.832A3.264,3.264 0 0 1 71.429,60.216L76.838,54.807A5.406,5.406 0 0 0 76.838,47.162A5.406,5.406 0 0 0 69.193,47.162L63.784,52.571A3.264,3.264 0 0 1 59.168,52.571A3.264,3.264 0 0 1 59.168,47.955ZM55.922,63.462L67.462,51.922A3.264,3.264 0 0 1 72.078,51.922A3.264,3.264 0 0 1 72.078,56.538L60.538,68.078A3.264,3.264 0 0 1 55.922,68.078A3.264,3.264 0 0 1 55.922,63.462Z" />
+</vector>

@@ -29,7 +29,7 @@ sealed interface Arrival {
     data class File(val file: FileRoute) : Arrival
     data object Checking : Arrival
     data class Refused(val why: Why) : Arrival
-    enum class Why { LINK, FILE, SEVERAL }
+    enum class Why { LINK, FILE, SEVERAL, NOT_COPIED }
 }
 
 /**
@@ -37,6 +37,13 @@ sealed interface Arrival {
  * It never forwards the incoming intent: each hand-over is a new, explicit one.
  */
 class OpenActivity : ComponentActivity() {
+    companion object {
+        private const val PASTED = "com.goreecloud.dispatch.PASTED"
+        /** For Dispatch's own screens. Without a link the sheet says that none was copied. */
+        fun show(context: Context, link: WebLink?): Intent = Intent(context, OpenActivity::class.java).setAction(Intent.ACTION_VIEW)
+            .apply { if (link == null) putExtra(PASTED, true) else data = Uri.parse(link.original) }
+    }
+
     private val finder by lazy { AppFinder(this) }
     private val checks = ProviderChecks { waiting = it }
     private var arrival by mutableStateOf<Arrival>(Arrival.Refused(Arrival.Why.LINK))
@@ -91,6 +98,8 @@ class OpenActivity : ComponentActivity() {
                 intent.action == Intent.ACTION_SEND_MULTIPLE -> Arrival.Refused(Arrival.Why.SEVERAL)
                 intent.action == Intent.ACTION_VIEW && intent.data?.scheme == "content" ||
                     intent.action == Intent.ACTION_SEND && hasFile(intent) -> readFile(intent)
+                intent.action == Intent.ACTION_VIEW && intent.data == null && intent.getBooleanExtra(PASTED, false) ->
+                    Arrival.Refused(Arrival.Why.NOT_COPIED)
                 intent.action == Intent.ACTION_VIEW -> asLink(intent.dataString)
                 intent.action == Intent.ACTION_SEND && intent.type == "text/plain" ->
                     asLink(intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim())

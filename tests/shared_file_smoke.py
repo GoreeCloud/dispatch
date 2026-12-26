@@ -81,8 +81,8 @@ def main():
     def home():
         shell("am", "force-stop", PACKAGE)
         shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", "-a", "android.intent.action.MAIN")
-        if any(n.get("text") == "Welcome to Dispatch" for n in snapshot()):
-            tap("Skip guide")
+        if any(n.get("text") == "Show me how" for n in snapshot()):
+            tap("Skip")
     app = "Dispatch QA recipient"
     refused = "This file cannot be passed on"
     try:

@@ -40,5 +40,11 @@
                 <data android:scheme="content" android:mimeType="video/mp4"/>
             </intent-filter>
         </activity>
+        <!-- Only the widget starts this one. -->
+        <activity android:name=".PasteActivity" android:exported="false" android:theme="@style/Theme.Dispatch.Open" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true"/>
+        <receiver android:name=".PasteWidget" android:exported="false" android:label="Paste link">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/paste_widget"/>
+        </receiver>
     </application>
 </manifest>

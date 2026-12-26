@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GoreeCloud Gallery, on a card of the setup. Source: GoreeCloud/brand-assets products/gallery/app-icon.svg. Approved artwork: do not redraw. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <path
+        android:fillColor="#2A2163"
+        android:pathData="M30,0H98A30,30 0 0 1 128,30V98A30,30 0 0 1 98,128H30A30,30 0 0 1 0,98V30A30,30 0 0 1 30,0Z" />
+    <clip-path android:pathData="M27,35H38A8,8 0 0 1 46,43V85A8,8 0 0 1 38,93H27A8,8 0 0 1 19,85V43A8,8 0 0 1 27,35ZM58.5,26H69.5A8,8 0 0 1 77.5,34V94A8,8 0 0 1 69.5,102H58.5A8,8 0 0 1 50.5,94V34A8,8 0 0 1 58.5,26ZM90,35H101A8,8 0 0 1 109,43V85A8,8 0 0 1 101,93H90A8,8 0 0 1 82,85V43A8,8 0 0 1 90,35Z" />
+    <path
+        android:fillColor="#FF9468"
+        android:pathData="M0,0H128V128H0Z" />
+    <path
+        android:fillColor="#FFE08A"
+        android:pathData="M69,54A15,15 0 1 1 99,54A15,15 0 1 1 69,54Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M0,104L46,48L74,82L88,68L128,108V120H0Z" />
+    <path
+        android:fillColor="#8F86F2"
+        android:pathData="M0,104Q40,78 70,92T128,88V120H0Z" />
+</vector>

@@ -44,7 +44,7 @@ fun DispatchTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable ()
 
 /** Line icons of the drawings, 24 by 24. */
 object Glyph {
-    private fun line(path: String, width: Float = 2.2f, mirror: Boolean = false) =
+    fun line(path: String, width: Float = 2.2f, mirror: Boolean = false) =
         ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f, autoMirror = mirror)
             .addPath(PathParser().parsePathString(path).toNodes(), stroke = SolidColor(Color.Black), strokeLineWidth = width,
                 strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round).build()

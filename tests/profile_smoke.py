@@ -80,8 +80,8 @@ def main():
     try:
         launch()
         # A previous suite may have failed before completing onboarding.
-        if any(n.get("text") == "Welcome to Dispatch" for n in snapshot().iter("node")):
-            tap("Skip guide", scroll=False)
+        if any(n.get("text") == "Show me how" for n in snapshot().iter("node")):
+            tap("Skip", scroll=False)
         find("Profile: Personal")
         # Query resolution in the disposable shell is diagnostic; the UI must
         # still expose and launch the exact synthetic recipient.

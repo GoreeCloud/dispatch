@@ -109,7 +109,7 @@ fun HandOfCards(apps: List<Handler>, chosen: Int, note: (Handler) -> String, cho
                         rotationZ = pose.degrees * if (rtl) -1f else 1f
                         scaleX = pose.scale; scaleY = pose.scale; alpha = pose.alpha
                     }.then(if (isFront) Modifier.onGloballyPositioned { frontBounds(it.boundsInWindow()) }.semantics(mergeDescendants = true) {
-                        contentDescription = "${app.label}, app ${index + 1} of $count. ${note(app)}"
+                        contentDescription = "${app.label}, app ${index + 1} of $count" + note(app).let { if (it.isEmpty()) "" else ". $it" }
                         liveRegion = LiveRegionMode.Polite
                         if (count > 1) customActions = listOf(
                             CustomAccessibilityAction("Next app") { go(turn.targetValue + 1f); true },
@@ -139,7 +139,7 @@ private fun AppCard(app: Handler, note: String, pose: Hand.Pose, far: Float, isF
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(app.label, color = look.onFront, style = words(23, 28, FontWeight.ExtraBold), maxLines = if (isFront) 2 else 1,
                     overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                Text(note, color = look.onFrontSoft, style = words(14, 20), textAlign = TextAlign.Center, maxLines = 2)
+                if (note.isNotEmpty()) Text(note, color = look.onFrontSoft, style = words(14, 20), textAlign = TextAlign.Center, maxLines = 2)
             }
         }
     }

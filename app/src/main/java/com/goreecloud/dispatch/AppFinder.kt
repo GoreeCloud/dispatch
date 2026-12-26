@@ -1,13 +1,17 @@
 package com.goreecloud.dispatch
 
+import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 
 /** The apps that Android lets Dispatch see for one link or file. Never Dispatch itself. */
 class AppFinder(private val context: Context) {
+    private companion object { const val SAMPLE = "https://example.org/" }
+
     fun viewIntent(link: WebLink): Intent =
         Intent(Intent.ACTION_VIEW, Uri.parse(link.original)).addCategory(Intent.CATEGORY_BROWSABLE)
 
@@ -26,6 +30,16 @@ class AppFinder(private val context: Context) {
         }
         Routing.eligibleHandlers(found)
     } catch (_: RuntimeException) { emptyList() }
+
+    /** Whether Android gives web links to Dispatch first. Only the person can change that, in Android's settings. */
+    fun linksComeHere(): Boolean = try {
+        if (Build.VERSION.SDK_INT >= 29) context.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_BROWSER) == true
+        else context.packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SAMPLE)).addCategory(Intent.CATEGORY_BROWSABLE),
+            PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == context.packageName
+    } catch (_: RuntimeException) { false }
+
+    /** The apps for the practice of the setup. Its link is reserved for examples and is never opened. */
+    fun forPractice(): List<Handler> = WebLink.parse(SAMPLE)?.let { find(viewIntent(it)) }.orEmpty().distinctBy { it.id.substringBefore('/') }
 
     /** A component of another app, or null. */
     fun target(id: String): ComponentName? =

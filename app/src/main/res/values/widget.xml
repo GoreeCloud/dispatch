@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_ground">#FFFAF3</color>
+    <color name="widget_ink">#2B160C</color>
+    <color name="widget_soft">#6B5344</color>
+    <color name="widget_button">#FF9A3D</color>
+    <color name="widget_on_button">#2B160C</color>
+    <string name="widget_about">Opens the link you copied and shows the apps for it.</string>
+    <string name="widget_question">Link copied?</string>
+    <string name="widget_hint">Pick an app for it</string>
+    <string name="widget_paste">Paste</string>
+    <string name="widget_paste_link">Paste link</string>
+</resources>

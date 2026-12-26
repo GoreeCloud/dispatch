@@ -236,10 +236,11 @@ private fun ColumnScope.Empty(title: String, text: String, close: () -> Unit, gl
 private fun ColumnScope.Refused(why: Arrival.Why, close: () -> Unit) {
     val (title, text) = when (why) {
         Arrival.Why.LINK -> "This is not a web link" to "Dispatch opens one link that starts with http or https. Nothing was opened."
+        Arrival.Why.NOT_COPIED -> "No link was copied" to "Copy one link that starts with http or https, then paste again."
         Arrival.Why.FILE -> "This file cannot be passed on" to "Dispatch needs one supported file and permission to read it. Try sharing it again from its app."
         Arrival.Why.SEVERAL -> "One file at a time" to "Several files were shared. Share them one by one."
     }
-    Empty(title, text, close, if (why == Arrival.Why.LINK) Glyph.link else Glyph.page) { MainButton("Close", onClick = close) }
+    Empty(title, text, close, if (why == Arrival.Why.LINK || why == Arrival.Why.NOT_COPIED) Glyph.link else Glyph.page) { MainButton("Close", onClick = close) }
 }
 
 @Composable
