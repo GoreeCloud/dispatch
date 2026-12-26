@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.11 |
+| Internal document revision | rev.12 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T07:42:01+00:00 |
+| Last edited | 2026-12-15T07:48:21+00:00 |
 | Status | Development preview |
 
 **Your links. Your apps. Your choice.**
@@ -55,3 +55,7 @@ The 0.1.0-dev.9 preview accepts single supported content files from Android shar
 ## 0.1.0-dev.10
 
 The 0.1.0-dev.10 preview moves document provider metadata checks off the UI thread, shows progress, permits cancellation and limits waiting.
+
+## 0.1.0-dev.11
+
+The 0.1.0-dev.11 preview adds exact file-type application preferences, isolated by routing profile, with temporary expiry, manual override and removal.

@@ -29,12 +29,13 @@ def main():
         shell("uiautomator", "dump", "/sdcard/dispatch-shared-file-smoke.xml")
         return ET.fromstring(shell("cat", "/sdcard/dispatch-shared-file-smoke.xml"))
     def find(text, package=PACKAGE, scroll=False):
-        for _ in range(10):
+        for attempt in range(14):
             for n in snapshot().iter("node"):
                 if n.get("package") == package and text in (n.get("text"), n.get("content-desc")):
                     return n
             if scroll:
-                shell("input", "swipe", "540", "1500", "540", "650", "350")
+                start_y, end_y = ("1500", "650") if attempt < 7 else ("650", "1500")
+                shell("input", "swipe", "540", start_y, "540", end_y, "350")
             time.sleep(0.5)
         raise AssertionError("Expected control: " + text)
     def center(n):
@@ -108,6 +109,40 @@ def main():
         assert not visible(refused), "The cancelled wait still timed out"
         assert not visible("Open selected file"), "A cancelled provider result was shown"
         print("PASS slow-provider cancellation and stale-result suppression")
+        # Save only the exact MIME type and recipient in the current profile.
+        start("qa.SEND")
+        find("Open selected file")
+        find("Profile: Personal")
+        tap("Dispatch QA recipient")
+        tap("Remember app for this file type")
+        find("File-type preference saved in Personal.", scroll=True)
+        tap("Cancel")
+        find("Find compatible apps")
+        start("qa.SEND")
+        find("Preferred: Dispatch QA recipient", scroll=True)
+        find("Forget file-type preference", scroll=True)
+        tap("Cancel")
+        find("Find compatible apps")
+        tap("Profile: Personal")
+        tap("Family")
+        find("Profile: Family")
+        start("qa.VIEW")
+        find("Open selected file")
+        find("Profile: Family")
+        find("Dispatch QA recipient", scroll=True)
+        tap("Cancel")
+        find("Find compatible apps")
+        tap("Profile: Family")
+        tap("Personal")
+        find("Profile: Personal")
+        start("qa.SEND")
+        find("Preferred: Dispatch QA recipient", scroll=True)
+        tap("Forget file-type preference")
+        find("File-type preference removed.", scroll=True)
+        tap("Cancel")
+        start("qa.SEND")
+        find("Dispatch QA recipient", scroll=True)
+        print("PASS MIME preference persistence, profile isolation and removal")
     except Exception:
         report(shell)
         raise

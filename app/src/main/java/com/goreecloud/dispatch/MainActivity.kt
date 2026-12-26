@@ -145,7 +145,10 @@ class MainActivity : ComponentActivity() {
                     val file = picked
                     if (guideOpen) OnboardingScreen(::finishGuide)
                     else if (settingsOpen) SettingsScreen(appVersion(), ::shareReport, ::openHelp, ::reopenGuide) { settingsOpen = false }
-                    else if (file != null) FileScreen(file, ::discoverFile, ::openFile, providerBusy, fileNotice, ::cancelFile)
+                    else if (file != null) key(profile) {
+                        val mimePrefs = remember(profile) { MimePreferenceStore(this@MainActivity, profile) }
+                        FileScreen(file, ::discoverFile, ::openFile, providerBusy, fileNotice, profile, mimePrefs, ::cancelFile)
+                    }
                     else if (providerBusy) {
                         BackHandler { cancelFile() }
                         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp),

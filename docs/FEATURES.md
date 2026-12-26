@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.11 |
+| Internal document revision | rev.12 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T07:42:01+00:00 |
+| Last edited | 2026-12-15T07:48:21+00:00 |
 | Status | Development preview |
 
 ## Implemented
@@ -57,3 +57,7 @@ Single-file SEND and content VIEW intake: validate one content URI, exact matchi
 ## 0.1.0-dev.10
 
 File provider checks: bounded worker pool, five-second wait limit, cancel and back handling, stale-result rejection, and final user-confirmed read/MIME revalidation.
+
+## 0.1.0-dev.11
+
+File routing can remember one compatible application per supported exact MIME type in each local profile. Choose Until forgotten, 1 hour or 1 day; forget at any time while viewing that type. Suggestions only reorder eligible apps and never launch automatically.

@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.11 |
+| Internal document revision | rev.12 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T07:42:01+00:00 |
+| Last edited | 2026-12-15T07:48:21+00:00 |
 | Status | Development preview |
 
 | Milestone | Acceptance |
@@ -55,3 +55,7 @@ External single-file routing implemented in development; isolated source/recipie
 ## 0.1.0-dev.10
 
 Provider responsiveness implemented; hosted slow-provider, cancel and timeout acceptance pending. Device-specific provider and lifecycle behavior requires additional testing.
+
+## 0.1.0-dev.11
+
+Exact MIME preferences are implemented in development. More expressive conditional MIME rules, extension handling, centralized preference management, import/export, and runtime acceptance remain pending.
