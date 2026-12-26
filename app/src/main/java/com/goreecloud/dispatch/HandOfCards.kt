@@ -109,7 +109,7 @@ fun HandOfCards(apps: List<Handler>, chosen: Int, note: (Handler) -> String, cho
                         rotationZ = pose.degrees * if (rtl) -1f else 1f
                         scaleX = pose.scale; scaleY = pose.scale; alpha = pose.alpha
                     }.then(if (isFront) Modifier.onGloballyPositioned { frontBounds(it.boundsInWindow()) }.semantics(mergeDescendants = true) {
-                        contentDescription = "${app.label}, app ${index + 1} of $count"
+                        contentDescription = "${app.label}, app ${index + 1} of $count. ${note(app)}"
                         liveRegion = LiveRegionMode.Polite
                         if (count > 1) customActions = listOf(
                             CustomAccessibilityAction("Next app") { go(turn.targetValue + 1f); true },

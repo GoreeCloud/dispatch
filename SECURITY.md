@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.13 |
+| Internal document revision | rev.14 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-15T07:48:21+00:00 |
+| Last edited | 2026-12-26T22:56:03+00:00 |
 | Status | Development preview |
 
 Development preview: local HTTP(S) handling and explicit eligible component selection; no server or accepted release. No Internet permission is declared. No arbitrary external file-intent forwarding or nested intent parsing implemented; selected-document grants are described below. Treat links, files, shared text, intent data and imports as untrusted. Validate eligible schemes and target capabilities; reject unsafe or unsupported requests, redact diagnostics, preserve signed and auth-sensitive URLs and use scoped temporary URI grants. No root, hidden interception, arbitrary intent execution, cross-profile escape or automatic install. Local inspection by default; optional redirect checks need consent and safe network boundaries. Device handoff requires explicit scoped enrollment, revocation and receive consent; no remote arbitrary execution.
@@ -56,3 +56,7 @@ Provider MIME lookups and read-grant checks during intake and final handoff run 
 ## 0.1.0-dev.11
 
 File-type preferences persist only a supported MIME type, validated component identity and optional expiry in a distinct app-private store for each profile. No URI, filename, content, caller identity or raw file history is persisted. Invalid, unsupported, expired or unavailable preferences cannot select a recipient. An explicit current selection and final permission/MIME revalidation remain required. A provider-reported MIME type is not content verification.
+
+## 0.1.0-dev.13
+
+Web links and shared files from other apps are received by `OpenActivity`, a separate translucent screen that is not kept in recent apps. `MainActivity` no longer declares intake filters. The incoming intent is never forwarded: each hand-over is a newly built, explicit intent, after the person taps. Read permission and the provider's file type are checked at arrival and again before opening. The sheet shows the full link only under “Inside this link”. Copied links carry Android's sensitive flag; other apps may still read the clipboard as Android allows. Sharing a link hands it to the app chosen in Android's share sheet.

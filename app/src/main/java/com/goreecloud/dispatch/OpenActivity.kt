@@ -48,6 +48,8 @@ class OpenActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // The sheet reaches under the navigation buttons in its own color.
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         receive(intent)
         val profile = DispatchProfile.decode(getSharedPreferences("dispatch_profiles_v1", MODE_PRIVATE).getString("active", null))
         val links = PreferenceStore(this, profile)

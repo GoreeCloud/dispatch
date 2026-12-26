@@ -4,9 +4,8 @@ import os
 import re
 import subprocess
 import time
-import xml.etree.ElementTree as ET
 
-from smoke_diagnostics import report
+from smoke_diagnostics import report, screen
 
 PACKAGE = "com.goreecloud.dispatch"
 RECIPIENT = PACKAGE + ".qa"
@@ -48,9 +47,7 @@ def main():
         time.sleep(1.2)
 
     def nodes():
-        shell("rm", "-f", DUMP)
-        shell("uiautomator", "dump", DUMP)
-        return list(ET.fromstring(shell("cat", DUMP)).iter("node"))
+        return screen(shell, DUMP)
 
     def match(node, text, package):
         return node.get("package") == package and any(text in (node.get(k) or "") for k in ("text", "content-desc"))
@@ -78,7 +75,7 @@ def main():
 
     def front():
         for node in nodes():
-            found = re.fullmatch(r"(.+), app (\d+) of (\d+)", node.get("content-desc") or "")
+            found = re.fullmatch(r"(.+), app (\d+) of (\d+)\. .+", node.get("content-desc") or "")
             if node.get("package") == PACKAGE and found:
                 return found.group(1), int(found.group(3))
         raise AssertionError("No front card")

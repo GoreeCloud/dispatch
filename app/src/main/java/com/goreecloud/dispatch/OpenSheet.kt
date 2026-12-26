@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 private enum class Page { HAND, LIST, INSIDE }
@@ -57,10 +59,12 @@ private fun Sheet(title: String, close: () -> Unit, content: @Composable ColumnS
     val shown = remember { Animatable(0f) }
     LaunchedEffect(Unit) { shown.animateTo(1f, tween(240, easing = LinearOutSlowInEasing)) }
     val high = LocalConfiguration.current.screenHeightDp.dp
+    // Edge to edge on phones, a centered sheet on tablets.
+    val widest = if (LocalConfiguration.current.screenWidthDp < 640) Dp.Unspecified else 520.dp
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }.background(Color(0xA32B160C))
             .clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Close without opening", onClick = close))
-        Column(Modifier.align(Alignment.BottomCenter).widthIn(max = 520.dp).fillMaxWidth()
+        Column(Modifier.align(Alignment.BottomCenter).widthIn(max = widest).fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(top = 12.dp)
             .graphicsLayer { translationY = (1f - shown.value) * 0.35f * high.toPx(); alpha = shown.value }
@@ -169,7 +173,7 @@ private fun FileArrival(file: FileRoute, page: Page, go: (Page) -> Unit, busy: B
     val app = shown.apps.firstOrNull { it.id == chosen } ?: shown.apps.firstOrNull()
     Sheet(if (page == Page.LIST) "Open with" else "Open a file", close) {
         if (app == null) {
-            Empty("No app here opens this file", "Install an app for this type of file, then share the file again.", close) { MainButton("Close", onClick = close) }
+            Empty("No app here opens this file", "Install an app for this type of file, then share the file again.", close, Glyph.page) { MainButton("Close", onClick = close) }
             return@Sheet
         }
         fun why(item: Handler) = if (item.id == saved?.targetId) "First for ${LinkParts.fileShort(file.mime)}" else "Can open this file"
@@ -220,9 +224,9 @@ private fun ColumnScope.Waiting(cancel: () -> Unit) {
 }
 
 @Composable
-private fun ColumnScope.Empty(title: String, text: String, close: () -> Unit, actions: @Composable () -> Unit) {
+private fun ColumnScope.Empty(title: String, text: String, close: () -> Unit, glyph: ImageVector = Glyph.link, actions: @Composable () -> Unit) {
     GlyphButton(Glyph.close, "Close", Modifier.align(Alignment.End).offset(x = 12.dp), onClick = close)
-    SmallHand(Glyph.link, 76.dp, shuffling = false, filled = false)
+    SmallHand(glyph, if (glyph === Glyph.page) 56.dp else 76.dp, shuffling = false, filled = false)
     Heading(title, Modifier.fillMaxWidth().padding(top = 14.dp), 27, TextAlign.Center)
     Text(text, Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 40.dp), color = LocalLook.current.soft, style = words(16, 23), textAlign = TextAlign.Center)
     actions()
@@ -235,7 +239,7 @@ private fun ColumnScope.Refused(why: Arrival.Why, close: () -> Unit) {
         Arrival.Why.FILE -> "This file cannot be passed on" to "Dispatch needs one supported file and permission to read it. Try sharing it again from its app."
         Arrival.Why.SEVERAL -> "One file at a time" to "Several files were shared. Share them one by one."
     }
-    Empty(title, text, close) { MainButton("Close", onClick = close) }
+    Empty(title, text, close, if (why == Arrival.Why.LINK) Glyph.link else Glyph.page) { MainButton("Close", onClick = close) }
 }
 
 @Composable

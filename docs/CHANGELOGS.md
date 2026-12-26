@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-26T17:49:56+00:00 |
+| Last edited | 2026-12-26T22:56:03+00:00 |
 | Status | Development preview |
 
 No version has been released. Every entry is a development preview on a branch. Dates are UTC.
@@ -14,6 +14,16 @@ No version has been released. Every entry is a development preview on a branch. 
 - Tests: runtime evidence is collected before the test packages are stopped, and lists every package on screen.
 - Tests: the slow-provider check no longer races the five-second wait limit.
 - Documentation: the six records that every GoreeCloud repository keeps are complete.
+
+## 0.1.0-dev.13 — 2026-12-26
+
+- A tapped link or shared file now opens a sheet over the app you are in, built from the founder-approved drawings. The home screen still has its old look.
+- The apps lie in a hand of cards. Swipe to bring another one to the front, or use the plain list. The picked card grows into the app.
+- “Inside this link” shows each part of a link and explains known tracking tags. The original link stays chosen until you decide otherwise.
+- Light and dark, large text, and own screens for waiting, refused links and files, and links that no app opens.
+- Changed: the first-use guide no longer stands in the way of a tapped link. It appears when Dispatch itself is opened.
+- Changed: cancelling a file check closes the sheet.
+- Copied links are marked as sensitive, so Android does not show them in its clipboard preview.
 
 ## 0.1.0-dev.12 — 2026-12-26
 

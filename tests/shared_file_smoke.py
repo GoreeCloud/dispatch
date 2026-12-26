@@ -4,9 +4,8 @@ import os
 import re
 import subprocess
 import time
-import xml.etree.ElementTree as ET
 
-from smoke_diagnostics import report
+from smoke_diagnostics import report, screen
 
 PACKAGE = "com.goreecloud.dispatch"
 SOURCE = PACKAGE + ".qasource"
@@ -27,11 +26,10 @@ def main():
     if shell("getprop", "ro.kernel.qemu").strip() != "1" or "dispatch_qa" not in adb("emu", "avd", "name").splitlines():
         raise RuntimeError("Wrong disposable AVD")
     def snapshot():
-        shell("uiautomator", "dump", "/sdcard/dispatch-shared-file-smoke.xml")
-        return ET.fromstring(shell("cat", "/sdcard/dispatch-shared-file-smoke.xml"))
+        return screen(shell, "/sdcard/dispatch-shared-file-smoke.xml")
     def find(text, package=PACKAGE, scroll=False, part=False):
         for attempt in range(14):
-            for n in snapshot().iter("node"):
+            for n in snapshot():
                 values = (n.get("text") or "", n.get("content-desc") or "")
                 if n.get("package") == package and (any(text in v for v in values) if part else text in values):
                     return n
@@ -50,9 +48,9 @@ def main():
     def tap(text):
         shell("input", "tap", *center(find(text, scroll=True)))
     def visible(text):
-        return any(n.get("package") == PACKAGE and n.get("text") == text for n in snapshot().iter("node"))
+        return any(n.get("package") == PACKAGE and n.get("text") == text for n in snapshot())
     def anything():
-        return any(n.get("package") == PACKAGE for n in snapshot().iter("node"))
+        return any(n.get("package") == PACKAGE for n in snapshot())
     def shot(name):
         if os.environ.get("DISPATCH_SHOTS"):
             data = subprocess.run(["adb", "-s", args.serial, "exec-out", "screencap", "-p"], check=True, capture_output=True, timeout=45).stdout
@@ -61,7 +59,7 @@ def main():
     def waiting_cancel():
         # Take the button only from a screen that also shows the waiting message.
         for _ in range(10):
-            nodes = [n for n in snapshot().iter("node") if n.get("package") == PACKAGE]
+            nodes = [n for n in snapshot() if n.get("package") == PACKAGE]
             if any(n.get("text") == "Checking the file" for n in nodes):
                 for n in nodes:
                     if n.get("text") == "Cancel":
@@ -75,15 +73,15 @@ def main():
             raise AssertionError("Fixture sender did not launch")
     def pick(name):
         # Text files can have other synthetic or system apps too. The plain list has them all.
-        if any("see all" in (n.get("text") or "") for n in snapshot().iter("node")):
-            tap(next(n.get("text") for n in snapshot().iter("node") if "see all" in (n.get("text") or "")))
+        if any("see all" in (n.get("text") or "") for n in snapshot()):
+            tap(next(n.get("text") for n in snapshot() if "see all" in (n.get("text") or "")))
             find("Open with")
             tap(name)
         find("Open in " + name, scroll=True)
     def home():
         shell("am", "force-stop", PACKAGE)
         shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", "-a", "android.intent.action.MAIN")
-        if any(n.get("text") == "Welcome to Dispatch" for n in snapshot().iter("node")):
+        if any(n.get("text") == "Welcome to Dispatch" for n in snapshot()):
             tap("Skip guide")
     app = "Dispatch QA recipient"
     refused = "This file cannot be passed on"
@@ -111,13 +109,13 @@ def main():
         # measures the waiting screen and the second one cancels without reading.
         start("qa.SLOW")
         cancel_at = waiting_cancel()
-        shot("waiting-light")
         find(refused)
         time.sleep(5)
         assert not visible("Text file"), "A late provider result was shown"
         print("PASS bounded provider wait and late-result suppression")
         start("qa.SLOW")
         time.sleep(1)
+        shot("waiting-light")
         shell("input", "tap", *cancel_at)
         # Cancelling closes the sheet. A timeout would leave the refusal instead,
         # so an empty screen now and after the late answer shows a real cancel.
@@ -141,7 +139,7 @@ def main():
         find("Profile: Family")
         start("qa.VIEW")
         find("Text file")
-        assert not any("First for" in (n.get("text") or "") for n in snapshot().iter("node")), "Another profile's choice was used"
+        assert not any("First for" in (n.get("content-desc") or "") for n in snapshot()), "Another profile's choice was used"
         home()
         tap("Profile: Family")
         tap("Personal")
@@ -151,7 +149,7 @@ def main():
         tap(first)
         start("qa.SEND")
         find("Text file")
-        assert not any("First for" in (n.get("text") or "") for n in snapshot().iter("node")), "The choice was not removed"
+        assert not any("First for" in (n.get("content-desc") or "") for n in snapshot()), "The choice was not removed"
         print("PASS MIME preference persistence, profile isolation and removal")
     except Exception:
         report(shell)
