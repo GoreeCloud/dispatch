@@ -1,0 +1,54 @@
+package com.goreecloud.dispatch
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+
+/** The apps that Android lets Dispatch see for one link or file. Never Dispatch itself. */
+class AppFinder(private val context: Context) {
+    fun viewIntent(link: WebLink): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(link.original)).addCategory(Intent.CATEGORY_BROWSABLE)
+
+    fun viewIntent(file: FileRoute): Intent = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(file.uri), file.mime)
+
+    fun find(intent: Intent): List<Handler> = try {
+        // The user is choosing an app, not resolving Android's default, so all matching web apps are asked for.
+        // Package visibility, the DEFAULT category and the exported and enabled checks stay.
+        val web = intent.action == Intent.ACTION_VIEW && intent.data?.scheme?.lowercase(java.util.Locale.ROOT) in setOf("http", "https")
+        val flags = PackageManager.MATCH_DEFAULT_ONLY or (if (web) PackageManager.MATCH_ALL else 0)
+        @Suppress("DEPRECATION")
+        val found = context.packageManager.queryIntentActivities(intent, flags).mapNotNull { entry ->
+            val info = entry.activityInfo
+            if (info.packageName == context.packageName || !info.exported || !info.enabled || !info.applicationInfo.enabled) null
+            else Handler(ComponentName(info.packageName, info.name).flattenToString(), info.loadLabel(context.packageManager).toString())
+        }
+        Routing.eligibleHandlers(found)
+    } catch (_: RuntimeException) { emptyList() }
+
+    /** A component of another app, or null. */
+    fun target(id: String): ComponentName? =
+        ComponentName.unflattenFromString(id)?.takeIf { it.packageName != context.packageName }
+}
+
+/** What the hand of cards shows first, and why. Changes the order only. */
+object Order {
+    data class Shown(val apps: List<Handler>, val first: String?, val why: Reason, val saved: Boolean)
+
+    fun forLink(link: WebLink, found: List<Handler>, rules: List<Rule>, saved: SavedPreference?, now: Long): Shown {
+        val byRule = Routing.resolve(link, found, emptySet(), rules, now = now)
+        val decision = Studio.simulate(link, found, rules, saved, now)
+        val viaSaved = decision.reason == Reason.RULE && byRule.reason != Reason.RULE
+        return Shown(sorted(found, decision.targetId), decision.targetId, decision.reason, viaSaved)
+    }
+
+    fun forFile(mime: String, found: List<Handler>, saved: MimePreference?, now: Long): Shown {
+        val first = MimePreferences.preferred(mime, found, saved, now)
+        val why = if (found.isEmpty()) Reason.NO_HANDLER else if (first != null) Reason.RULE else Reason.CHOOSE
+        return Shown(sorted(found, first), first, why, first != null)
+    }
+
+    private fun sorted(found: List<Handler>, first: String?) =
+        found.sortedWith(compareBy<Handler>({ it.id != first }, { it.label.lowercase(java.util.Locale.ROOT) }, { it.id }))
+}

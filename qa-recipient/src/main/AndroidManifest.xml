@@ -15,5 +15,14 @@
                 <data android:scheme="http"/><data android:scheme="https"/>
             </intent-filter>
         </activity>
+        <!-- A second synthetic app, so that the hand of cards has a card on both sides. -->
+        <activity-alias android:name=".ZSecondWebActivity" android:targetActivity=".WebReceiveActivity" android:label="Dispatch QA second" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="http"/><data android:scheme="https"/>
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

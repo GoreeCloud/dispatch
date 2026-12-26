@@ -23,7 +23,7 @@ public final class SendActivity extends Activity {
             outgoing.setClipData(ClipData.newRawUri("Synthetic fixture", uri));
             outgoing.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         }
-        outgoing.setComponent(new ComponentName("com.goreecloud.dispatch", "com.goreecloud.dispatch.MainActivity"));
+        outgoing.setComponent(new ComponentName("com.goreecloud.dispatch", "com.goreecloud.dispatch.OpenActivity"));
         startActivity(outgoing);
         finish();
     }

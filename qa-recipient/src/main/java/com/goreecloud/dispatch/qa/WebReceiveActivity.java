@@ -13,7 +13,8 @@ public final class WebReceiveActivity extends Activity {
         result.setPadding(24, 96, 24, 24);
         Intent intent = getIntent();
         boolean ok = Intent.ACTION_VIEW.equals(intent.getAction())
-                && "https://example.com/dispatch-profile-test".equals(intent.getDataString());
+                && ("https://example.com/dispatch-profile-test".equals(intent.getDataString())
+                    || "https://recipes.example.org/autumn/pumpkin-soup".equals(intent.getDataString()));
         result.setText(ok ? "PASS synthetic web handoff" : "Unexpected test input");
         setContentView(result);
     }
