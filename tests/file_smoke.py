@@ -7,6 +7,8 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from smoke_diagnostics import report
+
 PACKAGE = "com.goreecloud.dispatch"
 RECIPIENT = PACKAGE + ".qa"
 FIXTURE = "dispatch-smoke.txt"
@@ -93,6 +95,9 @@ def main():
         tap("Open file once", app, scroll=True)
         find("PASS: selected content read; no write or persistent grant", recipient)
         print("PASS actual selected-document bytes and read-only recipient grant")
+    except Exception:
+        report(shell)
+        raise
     finally:
         shell("am", "force-stop", PACKAGE)
         shell("am", "force-stop", RECIPIENT)

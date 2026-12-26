@@ -5,6 +5,8 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
+from smoke_diagnostics import report
+
 PACKAGE = "com.goreecloud.dispatch"
 RECIPIENT = PACKAGE + ".qa"
 URL = "https://example.com/dispatch-profile-test"
@@ -58,11 +60,6 @@ def main():
             elif scroll and attempt > 7:
                 swipe(True)
             time.sleep(0.4)
-        # Synthetic fixture only. Report the observed UI to distinguish missing
-        # eligible handler, label mismatch, and viewport/scroll problems.
-        observed = [(n.get("text"), n.get("content-desc")) for n in snapshot().iter("node")
-                    if n.get("package") == PACKAGE and (n.get("text") or n.get("content-desc"))]
-        print("Synthetic UI controls:", observed[:80], flush=True)
         raise AssertionError("Expected visible control: " + text)
 
     def tap(text, scroll=True):
@@ -128,6 +125,9 @@ def main():
         tap("Open once")
         find("PASS synthetic web handoff", package=RECIPIENT, scroll=False)
         print("PASS profile rule and preference isolation, restart and explicit web handoff")
+    except Exception:
+        report(shell)
+        raise
     finally:
         shell("am", "force-stop", PACKAGE)
         shell("am", "force-stop", RECIPIENT)
