@@ -28,7 +28,8 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          for name in ('README.md','docs/ROADMAP.md','docs/FEATURES.md','docs/OBJECTIVES.md','SECURITY.md'):
+          for name in ('README.md','SECURITY.md','docs/CHANGELOGS.md','docs/IMPLEMENTED FEATURES.md','docs/PLANNED FEATURES.md',
+                       'docs/ROADMAP.md','docs/COMPETITIVE-OBJECTIVES.md','docs/INTEGRATIONS.md'):
               text=Path(name).read_text(encoding='utf-8')
               assert text.startswith('# ')
               assert 'Internal document revision' in text and 'Last edited' in text
