@@ -1,5 +1,6 @@
 package com.goreecloud.dispatch
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -10,10 +11,13 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun FileScreen(file: FileRoute, discover: (FileRoute) -> List<Handler>,
-               open: (FileRoute, String) -> Boolean, cancel: () -> Unit) {
+               open: (FileRoute, String) -> Unit, busy: Boolean, notice: String, cancel: () -> Unit) {
     var handlers by remember(file) { mutableStateOf(discover(file)) }
     var selected by remember(file) { mutableStateOf<String?>(null) }
-    var error by remember(file) { mutableStateOf("") }
+    BackHandler { cancel() }
+    LaunchedEffect(notice) {
+        if (notice.isNotEmpty()) { handlers = discover(file); selected = null }
+    }
     Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -23,7 +27,7 @@ fun FileScreen(file: FileRoute, discover: (FileRoute) -> List<Handler>,
                 if (handlers.isEmpty()) Text("No compatible application found, or file access expired.")
             }
             items(handlers, key = { it.id }) { handler ->
-                OutlinedButton(onClick = { selected = handler.id; error = "" }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(enabled = !busy, onClick = { selected = handler.id }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth()) {
                         Text(if (handler.id == selected) "Selected: ${handler.label}" else handler.label)
                         Text(handler.id.substringBefore('/'), style = MaterialTheme.typography.bodySmall)
@@ -31,10 +35,11 @@ fun FileScreen(file: FileRoute, discover: (FileRoute) -> List<Handler>,
                 }
             }
             item {
-                if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
-                Button(enabled = selected != null && handlers.any { it.id == selected }, onClick = {
+                if (notice.isNotEmpty()) Text(notice, color = MaterialTheme.colorScheme.error)
+                if (busy) { CircularProgressIndicator(); Text("Checking file access") }
+                Button(enabled = !busy && selected != null && handlers.any { it.id == selected }, onClick = {
                     val target = selected ?: return@Button
-                    if (!open(file, target)) { handlers = discover(file); selected = null; error = "File access or application is no longer available." }
+                    open(file, target)
                 }, modifier = Modifier.fillMaxWidth()) { Text("Open file once") }
                 TextButton(onClick = cancel) { Text("Cancel") }
             }

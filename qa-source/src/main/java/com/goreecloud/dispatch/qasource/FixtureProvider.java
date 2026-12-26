@@ -15,13 +15,21 @@ import java.nio.charset.StandardCharsets;
 public final class FixtureProvider extends ContentProvider {
     static final Uri FIXTURE = Uri.parse("content://com.goreecloud.dispatch.qasource.fixture/document/synthetic");
 
+    static final Uri SLOW = Uri.parse("content://com.goreecloud.dispatch.qasource.fixture/document/slow-synthetic");
+
     @Override public boolean onCreate() {
         try (FileOutputStream out = new FileOutputStream(new File(getContext().getFilesDir(), "synthetic.txt"))) {
             out.write("dispatch synthetic fixture\n".getBytes(StandardCharsets.UTF_8));
             return true;
         } catch (IOException e) { return false; }
     }
-    @Override public String getType(Uri uri) { return FIXTURE.equals(uri) ? "text/plain" : null; }
+    @Override public String getType(Uri uri) {
+        if (SLOW.equals(uri)) {
+            android.os.SystemClock.sleep(9000);
+            return "text/plain";
+        }
+        return FIXTURE.equals(uri) ? "text/plain" : null;
+    }
     @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         if (!FIXTURE.equals(uri) || !"r".equals(mode)) throw new FileNotFoundException("Unknown fixture or mode");
         return ParcelFileDescriptor.open(new File(getContext().getFilesDir(), "synthetic.txt"), ParcelFileDescriptor.MODE_READ_ONLY);

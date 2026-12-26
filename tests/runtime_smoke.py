@@ -5,6 +5,8 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
+from smoke_diagnostics import report
+
 PACKAGE = "com.goreecloud.dispatch"
 ACTIVITY = PACKAGE + "/.MainActivity"
 
@@ -139,6 +141,9 @@ def main():
         find("Profile: Personal")
         print("PASS four local profiles and active profile persistence")
 
+    except Exception:
+        report(shell)
+        raise
     finally:
         shell("am", "force-stop", PACKAGE)
         shell("rm", "-f", "/sdcard/dispatch-smoke.xml")

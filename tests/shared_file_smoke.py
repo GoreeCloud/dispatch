@@ -5,6 +5,8 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
+from smoke_diagnostics import report
+
 PACKAGE = "com.goreecloud.dispatch"
 SOURCE = PACKAGE + ".qasource"
 RECIPIENT = PACKAGE + ".qa"
@@ -35,14 +37,27 @@ def main():
                 shell("input", "swipe", "540", "1500", "540", "650", "350")
             time.sleep(0.5)
         raise AssertionError("Expected control: " + text)
-    def tap(text):
-        n = find(text, scroll=True)
+    def center(n):
         bounds = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
         if not bounds:
             raise AssertionError("Missing bounds")
         x1, y1, x2, y2 = map(int, bounds.groups())
         assert x1 < x2 and y1 < y2
-        shell("input", "tap", str((x1+x2)//2), str((y1+y2)//2))
+        return str((x1+x2)//2), str((y1+y2)//2)
+    def tap(text):
+        shell("input", "tap", *center(find(text, scroll=True)))
+    def visible(text):
+        return any(n.get("package") == PACKAGE and n.get("text") == text for n in snapshot().iter("node"))
+    def waiting_cancel():
+        # The main screen has a Cancel of its own that closes Dispatch. Take the
+        # button only from a screen that also shows the waiting message.
+        for _ in range(10):
+            nodes = [n for n in snapshot().iter("node") if n.get("package") == PACKAGE]
+            if any(n.get("text") == "Checking file access" for n in nodes):
+                for n in nodes:
+                    if n.get("text") == "Cancel":
+                        return center(n)
+        raise AssertionError("Expected the waiting screen with its Cancel")
     def start(scenario):
         for package in (PACKAGE, RECIPIENT, SOURCE):
             shell("am", "force-stop", package)
@@ -71,6 +86,31 @@ def main():
               "-a", "android.intent.action.SEND_MULTIPLE", "-t", "text/plain")
         find("Multiple shared files are not supported yet. Choose one document.", scroll=True)
         print("PASS unsupported multiple-item intake")
+        # The provider answers after 9 seconds and Dispatch waits 5. Reading the
+        # screen can take longer than that on a hosted emulator, so the first run
+        # measures the waiting screen and the second one cancels without reading.
+        refused = "Shared file not accepted. Select one supported file with read access."
+        start("qa.SLOW")
+        cancel_at = waiting_cancel()
+        find(refused)
+        time.sleep(5)
+        assert not visible("Open selected file"), "A late provider result was shown"
+        print("PASS bounded provider wait and late-result suppression")
+        start("qa.SLOW")
+        time.sleep(1)
+        shell("input", "tap", *cancel_at)
+        find("Find compatible apps")
+        # A timeout always leaves the refusal message. Its absence, now and after
+        # the provider has answered, shows that the tap itself cancelled the wait.
+        assert not visible(refused), "The wait timed out instead of being cancelled"
+        time.sleep(10)
+        find("Find compatible apps")
+        assert not visible(refused), "The cancelled wait still timed out"
+        assert not visible("Open selected file"), "A cancelled provider result was shown"
+        print("PASS slow-provider cancellation and stale-result suppression")
+    except Exception:
+        report(shell)
+        raise
     finally:
         for package in (PACKAGE, RECIPIENT, SOURCE):
             shell("am", "force-stop", package)
