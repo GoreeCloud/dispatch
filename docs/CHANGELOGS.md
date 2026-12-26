@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-26T16:42:24+00:00 |
+| Last edited | 2026-12-26T17:49:56+00:00 |
 | Status | Development preview |
 
 No version has been released. Every entry is a development preview on a branch. Dates are UTC.
@@ -14,6 +14,10 @@ No version has been released. Every entry is a development preview on a branch. 
 - Tests: runtime evidence is collected before the test packages are stopped, and lists every package on screen.
 - Tests: the slow-provider check no longer races the five-second wait limit.
 - Documentation: the six records that every GoreeCloud repository keeps are complete.
+
+## 0.1.0-dev.12 — 2026-12-26
+
+- The approved icon, Pick a card, is the app's launcher icon, with a one-color layer for themed icons.
 
 ## 0.1.0-dev.11 — 2026-12-15
 

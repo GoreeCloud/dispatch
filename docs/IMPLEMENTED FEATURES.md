@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-26T16:42:24+00:00 |
+| Last edited | 2026-12-26T17:49:56+00:00 |
 | Status | Development preview |
 
 These capabilities exist in source on development branches. None is on `main`, released or accepted on a physical device. Platform: Android only.
@@ -22,6 +22,7 @@ These capabilities exist in source on development branches. None is on `main`, r
 | Shared files | Accepts one supported file from Android's share and open-with menus | dev.9 |
 | Bounded file checks | Other apps' file providers are asked in the background, with cancel and a five-second limit | dev.10 |
 | Remembered apps by file type | One preferred app for each supported file type in each profile | dev.11 |
+| Launcher icon | The approved icon as an adaptive icon, with a layer for themed icons | dev.12 |
 
 ## Evidence
 
@@ -32,5 +33,6 @@ Each change runs unit tests, lint, a package check that fails on Internet permis
 - Android opens verified App Links directly, before Dispatch can offer a choice.
 - One file at a time. The file type is what the providing app declares, not a check of the content.
 - Rules and remembered apps are in private app storage without separate encryption. They are not synchronized, backed up or exportable.
-- Dispatch has no approved icon yet, so it may not be installed or deployed.
+- The interface is a preview without its approved design, so the app is not installed or released.
+- The launcher icon was not seen on a physical phone yet.
 - Accessibility, physical devices, performance and recovery are untested.
