@@ -151,7 +151,8 @@ class OpenActivity : ComponentActivity() {
         val target = finder.target(id) ?: return false
         if (Routing.resolve(link, finder.find(finder.viewIntent(link)), emptySet(), explicit = id).targetId != id) return false
         return try {
-            startActivity(finder.viewIntent(link).setComponent(target), growFrom(card))
+            // In its own task. Inside this one, Android would bring that app back for the same link instead of asking again.
+            startActivity(finder.viewIntent(link).setComponent(target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), growFrom(card))
             finish()
             true
         } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
@@ -172,7 +173,7 @@ class OpenActivity : ComponentActivity() {
             val opened = try {
                 if (valid == null || !readable(app, uri) || finder.find(finder.viewIntent(file)).none { it.id == id }) false
                 else {
-                    val outgoing = finder.viewIntent(file).setComponent(target).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    val outgoing = finder.viewIntent(file).setComponent(target).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                     outgoing.clipData = ClipData.newRawUri("Selected file", uri)
                     startActivity(outgoing, growFrom(card))
                     finish()

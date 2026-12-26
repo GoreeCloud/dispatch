@@ -115,7 +115,6 @@ def main():
         print("PASS bounded provider wait and late-result suppression")
         start("qa.SLOW")
         time.sleep(1)
-        shot("waiting-light")
         shell("input", "tap", *cancel_at)
         # Cancelling closes the sheet. A timeout would leave the refusal instead,
         # so an empty screen now and after the late answer shows a real cancel.
@@ -124,6 +123,9 @@ def main():
         time.sleep(10)
         assert not anything(), "The cancelled request came back"
         print("PASS slow-provider cancellation and stale-result suppression")
+        # For the comparison with the drawings only. A picture takes too long inside the timed runs.
+        start("qa.SLOW")
+        shot("waiting-light")
         # Save only the exact MIME type and recipient in the current profile.
         first = "Put " + app + " first for text files"
         start("qa.SEND")
