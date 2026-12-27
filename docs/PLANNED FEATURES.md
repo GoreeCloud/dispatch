@@ -21,7 +21,7 @@ Nothing here is implemented. Order follows the [roadmap](ROADMAP.md). A feature 
 | 3 | More link cleaning, copy and decode | Lens | Signed and sign-in links stay unchanged |
 | 3 | Redirect check | User consent for each check | It is off by default and cannot reach private network addresses |
 | 3 | Widget checked on a phone | Finished interface | Both sizes are seen on the home screen of a physical phone |
-| 4 | Private support and vulnerability reports | An authorized intake | A report arrives privately and the sender sees that it did |
+| 4 | Reports inside the app, without a GitHub account | GoreeCloud Support is running | A report arrives privately and the sender sees that it did |
 | 4 | Relay: hand over to another device | Mesh and Identity | Only enrolled devices, with consent on the receiver and an expiry |
 | 4 | Suggested rules from plain words | An AI server or key chosen by the user | The user reviews each draft. Everything works without it |
 | 5 | Linux, Windows, macOS, browser extensions, iOS, TV and watches | A qualified Android app | Each platform has its own permission and capability review |

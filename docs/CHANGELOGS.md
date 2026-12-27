@@ -23,6 +23,8 @@ No version has been released. Every entry is a development preview on a branch. 
 - Three tips point at the real controls the first time a link arrives.
 - A picked file opens in the same sheet as a shared one.
 - GoreeCloud UI brings the frosted glass and the screenshot setting.
+- Security problems have a private way: the report page leads to GoreeCloud Support.
+- Fixed: the rest of a very quick swipe was lost when a busy phone reported it only as the finger lifted.
 - Changed: a rule has “Wins over other rules” in place of a number from 0 to 100. Older rules keep their number until that switch is used.
 - Changed: a bug report leaves out empty parts, and its version line starts switched on.
 - Removed: the old single-page screen.

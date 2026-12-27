@@ -37,6 +37,12 @@ jobs:
           PY
       - run: python3 tests/backup_policy.py
       - run: python3 vendor/gc-ui/verify.py
+      - name: Load the build plugins
+        shell: bash
+        # Only the download is tried again. The build and the checks run once.
+        run: |
+          for try in 1 2 3; do gradle --no-daemon -q help > /dev/null && exit 0; echo "Download failed, try $try"; sleep 20; done
+          exit 1
       - run: gradle --no-daemon --max-workers=2 :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
       - name: Inspect debug package
         run: |

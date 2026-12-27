@@ -172,8 +172,11 @@ fun ReportPage(doors: HomeDoors, back: () -> Unit) {
         } }
         HairLine()
         SwitchRow("Add the version of Dispatch", doors.version, version, Modifier.padding(vertical = 4.dp)) { version = it }
-        Plain("Nothing else is added: no links, files or phone details. Reports on GitHub are public, so leave out private things and security problems. There is no private way to report those yet.",
-            Modifier.padding(top = 4.dp), small = true)
+        Plain("Nothing else is added: no links, files or phone details. Reports on GitHub are public, so leave out private things.", Modifier.padding(top = 4.dp, bottom = 12.dp), small = true)
+        // GoreeCloud Support is the one address for security problems, in every product.
+        GoRow("Report a security problem", "Private, to GoreeCloud Support. Needs a GitHub account") {
+            WebLink.parse("https://github.com/GoreeCloud/support/security/advisories/new")?.let(doors.openLink)
+        }
         Spacer(Modifier.weight(1f).heightIn(min = 20.dp))
         MainButton("Read it before sharing", enabled = text != null) { reading = true }
         QuietButton("Discard", Modifier.fillMaxWidth(), look.warn, true) { what = ""; happened = ""; steps = ""; expected = ""; back() }

@@ -34,6 +34,12 @@ jobs:
           sudo apt-get install -y --no-install-recommends libpulse0
           test -c /dev/kvm
           sudo chmod a+rw /dev/kvm
+      - name: Load the build plugins
+        shell: bash
+        # Only the download is tried again. The build and the checks run once.
+        run: |
+          for try in 1 2 3; do gradle --no-daemon -q help > /dev/null && exit 0; echo "Download failed, try $try"; sleep 20; done
+          exit 1
       - run: gradle --no-daemon --max-workers=2 :app:assembleDebug :qa-recipient:assembleDebug :qa-source:assembleDebug
       - name: Disposable runtime test
         shell: bash
@@ -63,6 +69,9 @@ jobs:
           adb -s emulator-5554 shell wm size 1080x1920
           adb -s emulator-5554 shell wm density 320
           adb -s emulator-5554 shell input keyevent 82
+          # The test phone's own launcher can freeze on a slow computer, and its message then covers the app.
+          # A crash of Dispatch still fails a suite, because its screen is gone.
+          adb -s emulator-5554 shell settings put global hide_error_dialogs 1
           adb -s emulator-5554 install app/build/outputs/apk/debug/app-debug.apk
           adb -s emulator-5554 install qa-recipient/build/outputs/apk/debug/qa-recipient-debug.apk
           adb -s emulator-5554 install qa-source/build/outputs/apk/debug/qa-source-debug.apk

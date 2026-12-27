@@ -9,7 +9,7 @@
 
 Development preview: local HTTP(S) handling and explicit eligible component selection; no server or accepted release. No Internet permission is declared. No arbitrary external file-intent forwarding or nested intent parsing implemented; selected-document grants are described below. Treat links, files, shared text, intent data and imports as untrusted. Validate eligible schemes and target capabilities; reject unsafe or unsupported requests, redact diagnostics, preserve signed and auth-sensitive URLs and use scoped temporary URI grants. No root, hidden interception, arbitrary intent execution, cross-profile escape or automatic install. Local inspection by default; optional redirect checks need consent and safe network boundaries. Device handoff requires explicit scoped enrollment, revocation and receive consent; no remote arbitrary execution.
 
-Report suspected vulnerabilities through a private GitHub vulnerability reporting channel when available; do not publish sensitive data in issues. Do not assume a service is deployed.
+Report security problems privately to GoreeCloud Support, the one address for everything that GoreeCloud makes. Until Support itself runs, that is the [private form of its repository](https://github.com/GoreeCloud/support/security/advisories/new). It needs a GitHub account. Name Dispatch and its version. Do not put security problems or private data in public issues.
 
 ## 0.1.0-dev.2
 
@@ -67,4 +67,4 @@ The widget holds no link and cannot see the clipboard. A tap starts `PasteActivi
 
 ## 0.1.0-dev.15
 
-`MainActivity` no longer reads links or files from the intent that started it. A file from Android's picker goes to the sheet with read permission for that one file, and the sheet checks its type and that permission again. The screenshot setting covers every screen of the app. “Allow until I leave” ends when the app is left. Saved values that cannot be read count as blocked. A bug report holds only what the person typed and, if chosen, the version. Links inside Dispatch open through its own sheet, after a tap.
+`MainActivity` no longer reads links or files from the intent that started it. A file from Android's picker goes to the sheet with read permission for that one file, and the sheet checks its type and that permission again. The screenshot setting covers every screen of the app. “Allow until I leave” ends when the app is left. Saved values that cannot be read count as blocked. A bug report holds only what the person typed and, if chosen, the version. Links inside Dispatch open through its own sheet, after a tap. The report page leads to the private form above for security problems.

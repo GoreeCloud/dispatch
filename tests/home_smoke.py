@@ -154,6 +154,24 @@ def profiles():
     print("PASS four profiles, kept apart and after a restart, and the handoff")
 
 
+def secured(activity):
+    """Whether Android refuses captures of the newest window of this screen, right now."""
+    for window in p.shell("dumpsys", "window", "windows").split("Window #"):
+        if activity in window.split("\n")[0]:
+            return "SECURE" in window
+    raise AssertionError("No window of " + activity)
+
+
+def front():
+    """Back to the running home screen, without a restart."""
+    p.start("-n", PACKAGE + "/.MainActivity", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER")
+
+
+def arrive():
+    p.start("-n", PACKAGE + "/.OpenActivity", "-a", "android.intent.action.VIEW", "-d", LINK)
+    p.find(HOST, scroll=False)
+
+
 def settings():
     p.home()
     p.tap("Settings")
@@ -186,16 +204,31 @@ def settings():
     p.tap("Screenshots")
     p.shot("screenshots")
     p.tap("Block")
-    secure = p.shell("dumpsys", "window", "windows")
-    assert any("MainActivity" in w.split("\n")[0] and "SECURE" in w for w in secure.split("Window #")), "Blocking did not reach the window"
+    assert secured("MainActivity"), "Blocking did not reach the window"
+    arrive()
+    assert secured("OpenActivity"), "An arriving link is not protected while captures are blocked"
+    p.back()
+    front()
     p.tap("Allow until I leave Dispatch")
-    secure = p.shell("dumpsys", "window", "windows")
-    assert not any("MainActivity" in w.split("\n")[0] and "SECURE" in w for w in secure.split("Window #")), "Allowing did not reach the window"
+    assert not secured("MainActivity"), "Allowing did not reach the window"
+    # Another screen of Dispatch is not leaving Dispatch.
+    p.back()
+    p.tap("About Dispatch")
+    p.tap("Source code")
+    p.find("github.com")
+    assert not secured("OpenActivity"), "The permission ended inside the app"
+    p.back()
+    p.find("Development preview")
+    assert not secured("MainActivity"), "The permission ended after another screen of the app"
+    running = p.shell("pidof", PACKAGE).strip()
     p.shell("input", "keyevent", "3")
     time.sleep(1.5)
-    p.start("-n", PACKAGE + "/.MainActivity", "-a", "android.intent.action.MAIN")
-    # A second start from outside shows a new home screen.
-    p.find("Settings", scroll=False)
+    front()
+    assert running and p.shell("pidof", PACKAGE).strip() == running, "Not the same run of the app"
+    assert secured("MainActivity"), "Leaving did not protect the window again"
+    arrive()
+    assert secured("OpenActivity"), "An arriving link is not protected after leaving"
+    p.back()
     assert "Block" == (p.shell("run-as", PACKAGE, "cat", "shared_prefs/goree_screenshots.xml").split('name="app">')[1].split("<")[0]), "The temporary choice stayed"
     p.home()
     p.tap("Settings")
@@ -210,6 +243,9 @@ def settings():
     p.shot("ai")
     p.back()
     p.tap("Report a bug")
+    p.tap("Report a security problem")
+    p.find("/GoreeCloud/support/security/advisories/new")
+    p.back()
     p.write("What went wrong", "Synthetic problem")
     p.write("What happened", "Synthetic words")
     p.shot("report")
