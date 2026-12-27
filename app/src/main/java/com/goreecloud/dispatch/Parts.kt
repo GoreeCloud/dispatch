@@ -157,7 +157,8 @@ fun Typed(value: String, change: (String) -> Unit, name: String, modifier: Modif
         maxLines = if (lines == 1) 1 else 8, keyboardOptions = keyboard, keyboardActions = actions, cursorBrush = SolidColor(look.accent)) { field ->
         Row(Modifier.fillMaxWidth().background(look.tint, RoundedCornerShape(if (lines == 1) 29.dp else 24.dp)).heightIn(min = if (lines == 1) 58.dp else 52.dp)
             .padding(start = if (lines == 1) 22.dp else 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).padding(vertical = if (lines == 1) 0.dp else 8.dp)) {
+            // A long text ends before the button beside it, not against it.
+            Box(Modifier.weight(1f).padding(end = if (lines == 1) 12.dp else 0.dp).padding(vertical = if (lines == 1) 0.dp else 8.dp)) {
                 if (value.isEmpty() && hint.isNotEmpty()) Text(hint, Modifier.clearAndSetSemantics { }, color = look.soft, style = words(17, 24))
                 field()
             }
