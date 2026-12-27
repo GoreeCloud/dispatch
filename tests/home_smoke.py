@@ -194,7 +194,8 @@ def settings():
     p.shell("input", "keyevent", "3")
     time.sleep(1.5)
     p.start("-n", PACKAGE + "/.MainActivity", "-a", "android.intent.action.MAIN")
-    p.find("Always allow", scroll=False)
+    # A second start from outside shows a new home screen.
+    p.find("Settings", scroll=False)
     assert "Block" == (p.shell("run-as", PACKAGE, "cat", "shared_prefs/goree_screenshots.xml").split('name="app">')[1].split("<")[0]), "The temporary choice stayed"
     p.home()
     p.tap("Settings")
