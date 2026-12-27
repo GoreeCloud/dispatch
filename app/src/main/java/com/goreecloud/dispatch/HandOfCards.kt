@@ -74,6 +74,8 @@ fun HandOfCards(apps: List<Handler>, chosen: Int, note: (Handler) -> String, cho
     val scope = rememberCoroutineScope()
     val count = apps.size
     val turn = remember(apps) { Animatable(chosen.coerceAtLeast(0).toFloat()) }
+    // Temporary, for the lost first swipe: silent unless a tester turns this tag on. Numbers only.
+    fun trace(what: String) { if (android.util.Log.isLoggable("DispatchHand", android.util.Log.DEBUG)) android.util.Log.d("DispatchHand", what) }
     val rise = remember { Animatable(0f) }
     val spread = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -87,8 +89,6 @@ fun HandOfCards(apps: List<Handler>, chosen: Int, note: (Handler) -> String, cho
         if (chosen in apps.indices && Hand.front(turn.targetValue, count) != chosen)
             turn.animateTo(Hand.towards(chosen, turn.value, count), tween(380, easing = SLOW_IN_OUT))
     }
-    // Temporary, for the lost first swipe: silent unless a tester turns this tag on. Numbers only.
-    fun trace(what: String) { if (android.util.Log.isLoggable("DispatchHand", android.util.Log.DEBUG)) android.util.Log.d("DispatchHand", what) }
     fun go(target: Float, speed: Float = 0f) {
         trace("go $target speed $speed from ${turn.value} aim ${turn.targetValue}")
         choose(Hand.front(target, count))
