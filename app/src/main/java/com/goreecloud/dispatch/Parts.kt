@@ -4,10 +4,15 @@ import android.app.Activity
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -15,15 +20,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -43,10 +51,11 @@ fun Heading(text: String, modifier: Modifier = Modifier, size: Int = 25, align: 
         style = words(size, size * 6 / 5 + 1, FontWeight.ExtraBold))
 
 @Composable
-fun MainButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun MainButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val look = LocalLook.current
-    Button(onClick, modifier.fillMaxWidth().heightIn(min = 58.dp), shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(containerColor = look.button, contentColor = look.onButton)) {
+    Button(onClick, modifier.fillMaxWidth().heightIn(min = 58.dp), enabled = enabled, shape = CircleShape,
+        colors = ButtonDefaults.buttonColors(containerColor = look.button, contentColor = look.onButton,
+            disabledContainerColor = look.line, disabledContentColor = look.soft)) {
         Text(text, style = words(18, 24, FontWeight.Bold), textAlign = TextAlign.Center)
     }
 }
@@ -66,27 +75,93 @@ fun GlyphButton(glyph: ImageVector, label: String, modifier: Modifier = Modifier
 fun BarSymbols(overShade: Boolean) {
     val view = LocalView.current
     val dark = LocalLook.current.dark
-    LaunchedEffect(overShade, dark) {
-        val window = (view.context as? Activity)?.window ?: return@LaunchedEffect
-        WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = !overShade && !dark
-            isAppearanceLightNavigationBars = !dark
-        }
+    DisposableEffect(overShade, dark) {
+        val bars = (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
+        val before = bars?.isAppearanceLightStatusBars
+        bars?.isAppearanceLightStatusBars = !overShade && !dark
+        bars?.isAppearanceLightNavigationBars = !dark
+        // A sheet over a page gives the page its clock back.
+        onDispose { if (bars != null && before != null) bars.isAppearanceLightStatusBars = before }
     }
 }
 
 /** A labelled switch. The whole row is the control. */
 @Composable
-fun SwitchRow(title: String, note: String, on: Boolean, modifier: Modifier = Modifier, change: (Boolean) -> Unit) {
+fun SwitchRow(title: String, note: String, on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, change: (Boolean) -> Unit) {
     val look = LocalLook.current
     val knob by animateDpAsState(if (on) 26.dp else 4.dp, label = "knob")
-    Row(modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(on, role = Role.Switch, onValueChange = change), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = change), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(title, color = look.ink, style = words(16, 22, FontWeight.SemiBold))
             Text(note, color = look.soft, style = words(14, 20))
         }
         Box(Modifier.size(54.dp, 32.dp).clip(CircleShape).background(if (on) look.accent else look.soft)) {
             Box(Modifier.offset(x = knob, y = 5.dp).size(22.dp).background(look.ground, CircleShape))
+        }
+    }
+}
+
+/** The round mark of a choice in a list. */
+@Composable
+private fun Mark(on: Boolean) {
+    val look = LocalLook.current
+    Box(Modifier.padding(end = 4.dp).size(26.dp).border(2.5.dp, if (on) look.accent else look.soft, CircleShape), Alignment.Center) {
+        if (on) Box(Modifier.size(12.dp).background(look.accent, CircleShape))
+    }
+}
+
+/** One of several answers. */
+@Composable
+fun PickRow(title: String, note: String, on: Boolean, choose: () -> Unit) {
+    val look = LocalLook.current
+    Column(Modifier.fillMaxWidth().selectable(on, role = Role.RadioButton, onClick = choose)) {
+        HairLine()
+        Row(Modifier.fillMaxWidth().heightIn(min = 67.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(title, color = look.ink, style = words(18, 24, FontWeight.SemiBold))
+                if (note.isNotEmpty()) Text(note, color = look.soft, style = words(14, 20))
+            }
+            Mark(on)
+        }
+    }
+}
+
+/** A line that leads somewhere. */
+@Composable
+fun GoRow(title: String, note: String, end: String? = null, onClick: () -> Unit) {
+    val look = LocalLook.current
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
+        HairLine()
+        Row(Modifier.fillMaxWidth().heightIn(min = 59.dp).padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 14.dp)) {
+                Text(title, color = look.ink, style = words(17, 23, FontWeight.SemiBold))
+                if (note.isNotEmpty()) Text(note, color = look.soft, style = words(14, 20))
+            }
+            if (end == null) Icon(Glyph.go, null, Modifier.size(20.dp), tint = look.soft)
+            else Text(end, color = look.accent, style = words(15, 20, FontWeight.Bold))
+        }
+    }
+}
+
+@Composable
+fun Small(text: String, modifier: Modifier = Modifier) =
+    Text(text, modifier.semantics { heading() }, color = LocalLook.current.soft, style = words(15, 20, FontWeight.Bold))
+
+/** One line or more of text to type, on the soft ground of the drawings. */
+@Composable
+fun Typed(value: String, change: (String) -> Unit, name: String, modifier: Modifier = Modifier, hint: String = "", lines: Int = 1,
+          keyboard: KeyboardOptions = KeyboardOptions.Default, actions: KeyboardActions = KeyboardActions.Default, end: @Composable () -> Unit = { }) {
+    val look = LocalLook.current
+    val style = words(17, 24).copy(color = look.ink)
+    BasicTextField(value, change, modifier.semantics { contentDescription = name }, textStyle = style, singleLine = lines == 1, minLines = lines,
+        maxLines = if (lines == 1) 1 else 8, keyboardOptions = keyboard, keyboardActions = actions, cursorBrush = SolidColor(look.accent)) { field ->
+        Row(Modifier.fillMaxWidth().background(look.tint, RoundedCornerShape(if (lines == 1) 29.dp else 24.dp)).heightIn(min = if (lines == 1) 58.dp else 52.dp)
+            .padding(start = if (lines == 1) 22.dp else 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).padding(vertical = if (lines == 1) 0.dp else 8.dp)) {
+                if (value.isEmpty() && hint.isNotEmpty()) Text(hint, Modifier.clearAndSetSemantics { }, color = look.soft, style = words(17, 24))
+                field()
+            }
+            end()
         }
     }
 }
@@ -103,9 +178,7 @@ fun AppRow(app: Handler, note: String, chosen: Boolean, choose: () -> Unit) {
                 Text(app.label, color = look.ink, style = words(18, 24, FontWeight.SemiBold))
                 Text(note, color = look.soft, style = words(14, 20))
             }
-            Box(Modifier.padding(end = 4.dp).size(26.dp).border(2.5.dp, if (chosen) look.accent else look.soft, CircleShape), Alignment.Center) {
-                if (chosen) Box(Modifier.size(12.dp).background(look.accent, CircleShape))
-            }
+            Mark(chosen)
         }
     }
 }

@@ -8,12 +8,14 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PersistableBundle
 import android.os.Process
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
@@ -51,13 +53,16 @@ class OpenActivity : ComponentActivity() {
     private var notice by mutableStateOf("")
     private var revision by mutableIntStateOf(0)
     private var opening = false
+    private val guide by lazy { Guide(this) }
+    private var tipsDue by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         // The sheet reaches under the navigation buttons in its own color.
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         receive(intent)
+        tipsDue = guide.tipsDue
         val profile = DispatchProfile.decode(getSharedPreferences("dispatch_profiles_v1", MODE_PRIVATE).getString("active", null))
         val links = PreferenceStore(this, profile)
         val rules = RuleStore(this, profile)
@@ -66,7 +71,8 @@ class OpenActivity : ComponentActivity() {
             DispatchTheme {
                 key(revision) {
                     OpenSheet(arrival, waiting, notice, finder, links, rules, types,
-                        openLink = ::openLink, openFile = ::openFile, copy = ::copy, share = ::share, close = ::finish)
+                        openLink = ::openLink, openFile = ::openFile, copy = ::copy, share = ::share, close = ::finish,
+                        tipsDue = tipsDue, tipsDone = { guide.finishTips(); tipsDue = false })
                 }
             }
         }

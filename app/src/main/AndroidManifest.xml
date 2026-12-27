@@ -10,8 +10,8 @@
         <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="content" android:mimeType="audio/mpeg"/></intent>
         <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="content" android:mimeType="video/mp4"/></intent>
     </queries>
-    <application android:label="Dispatch" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <activity android:name=".MainActivity" android:exported="true">
+    <application android:name=".DispatchApp" android:label="Dispatch" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules" android:supportsRtl="true" android:theme="@style/Theme.Dispatch">
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
         <activity android:name=".OpenActivity" android:exported="true" android:theme="@style/Theme.Dispatch.Open" android:taskAffinity="" android:excludeFromRecents="true">

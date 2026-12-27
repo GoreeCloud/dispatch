@@ -100,6 +100,8 @@ def main():
     try:
         shell("cmd", "uimode", "night", "no")
         start(TAGGED)
+        # The tips of the first link have their own suite.
+        tap("No tips")
         find("recipes.example.org")
         find("2 tracking tags in this link")
         shot("link-light")
@@ -128,6 +130,12 @@ def main():
         find("2 tracking tags in this link")
         tap("Remove them")
         find("Opens without tracking tags")
+        start("https://recipes.example.org/autumn?token=synthetic")
+        absent("tracking tag")
+        shell("am", "force-stop", PACKAGE)
+        shell("am", "start", "-W", "-n", PACKAGE + "/.OpenActivity", "-a", "android.intent.action.SEND", "-t", "text/plain", "--es", "android.intent.extra.TEXT", TAGGED)
+        find("2 tracking tags in this link")
+        print("PASS a link shared as text, and unknown parts left alone")
         print("PASS the original stays until the tags are removed by choice")
 
         tap("see all")

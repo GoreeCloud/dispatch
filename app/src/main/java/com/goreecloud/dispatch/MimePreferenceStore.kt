@@ -8,6 +8,8 @@ class MimePreferenceStore(context: Context, profile: DispatchProfile) {
     fun read(mime: String, now: Long): MimePreference? =
         (prefs.all[mime] as? String)?.let { MimePreferences.decode(mime, it) }?.takeIf { it.active(now) }
 
+    fun all(now: Long): List<MimePreference> = FileRoute.supportedTypes.mapNotNull { read(it, now) }
+
     fun save(value: MimePreference, now: Long): Boolean {
         val valid = MimePreferences.create(value.mime, value.targetId, value.expiresAt) ?: return false
         if (!valid.active(now)) return false

@@ -9,6 +9,7 @@ class PreferenceStore(context: Context, profile: DispatchProfile = DispatchProfi
         val raw = prefs.all[host] as? String ?: return null
         return PreferenceCodec.decode(host, raw)?.takeIf { it.active(now) }
     }
+    fun all(now: Long): List<SavedPreference> = prefs.all.keys.mapNotNull { read(it, now) }
     fun save(value: SavedPreference, now: Long): Boolean {
         val valid = PreferenceCodec.create(value.host, value.targetId, value.expiresAt) ?: return false
         if (!valid.active(now)) return false

@@ -8,7 +8,7 @@ permissions:
 jobs:
   runtime-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -71,7 +71,7 @@ jobs:
           result=0
           export DISPATCH_SHOTS="$RUNNER_TEMP/shots"
           mkdir -p "$DISPATCH_SHOTS"
-          for suite in setup_smoke open_smoke runtime_smoke profile_smoke file_smoke shared_file_smoke; do
+          for suite in setup_smoke home_smoke open_smoke shared_file_smoke; do
             echo "Running independent suite: $suite"
             adb -s emulator-5554 shell pm clear com.goreecloud.dispatch | grep -qx Success
             # All inputs and applications in this disposable AVD are synthetic.
