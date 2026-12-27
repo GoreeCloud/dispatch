@@ -110,7 +110,7 @@ def main():
         find("Swipe, then tap")
         tap("Skip the practice")
         tap("Start using Dispatch")
-        find("Find compatible apps")
+        find("Your choices")
         home()
         absent("Show me how")
         print("PASS setup in four steps, nothing opened by the practice, not shown again")
@@ -131,6 +131,8 @@ def main():
         # No component here: Android itself must bring the link to Dispatch.
         shell("am", "force-stop", PACKAGE)
         shell("am", "start", "-W", "-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE", "-d", LINK)
+        find("The front card opens your link", scroll=False)
+        tap("No tips")
         find("recipes.example.org")
         find("Open in ", part=True)
         absent("Show me how")

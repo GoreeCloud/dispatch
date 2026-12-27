@@ -31,6 +31,16 @@ class AppFinder(private val context: Context) {
         Routing.eligibleHandlers(found)
     } catch (_: RuntimeException) { emptyList() }
 
+    /** The apps for a remembered site or type of file. Only names are asked for; nothing is opened. */
+    fun forSite(host: String, path: String = "/"): List<Handler> = WebLink.parse("https://$host$path")?.let { find(viewIntent(it)) }.orEmpty()
+    fun forKind(mime: String): List<Handler> =
+        find(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://${context.packageName}/none"), mime))
+
+    /** The name of a remembered app, or null when it is gone. */
+    fun label(id: String): String? = try {
+        target(id)?.let { context.packageManager.getActivityInfo(it, 0).loadLabel(context.packageManager).toString() }
+    } catch (_: PackageManager.NameNotFoundException) { null } catch (_: RuntimeException) { null }
+
     /** Whether Android gives web links to Dispatch first. Only the person can change that, in Android's settings. */
     fun linksComeHere(): Boolean = try {
         if (Build.VERSION.SDK_INT >= 29) context.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_BROWSER) == true

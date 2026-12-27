@@ -2,18 +2,18 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-26T16:42:00+00:00 |
+| Last edited | 2026-12-27T05:17:39+00:00 |
 | Status | Development preview |
 
-No integration is active. Dispatch has no Internet permission, account or server, and ordinary routing must keep working without them.
+Only GoreeCloud UI is in use. Dispatch has no Internet permission, account or server, and ordinary routing must keep working without them.
 
 ## GoreeCloud platform systems
 
 | System | Intended role | State and limits |
 | --- | --- | --- |
-| GoreeCloud UI | Look, components and accessibility | Not used yet. The preview uses Material 3 from Jetpack Compose |
+| GoreeCloud UI | Look, components and accessibility | Used since dev.15 for the frosted glass and the screenshot setting, as an unchanged copy in `vendor/gc-ui`. The look comes from the approved drawings of Dispatch |
 | Mesh | Handing a link to another enrolled device | Not assessed. Needs consent on both devices and a way to revoke |
 | Identity | Enrollment for that handoff | Not assessed. Never required for local use |
 | Open Sync | Rules and settings on several devices | Not assessed. Needs conflict, offline and restore tests. Not for files |

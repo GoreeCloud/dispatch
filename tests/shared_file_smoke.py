@@ -83,6 +83,7 @@ def main():
         shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", "-a", "android.intent.action.MAIN")
         if any(n.get("text") == "Show me how" for n in snapshot()):
             tap("Skip")
+            find("Your choices")
     app = "Dispatch QA recipient"
     refused = "This file cannot be passed on"
     try:
@@ -107,15 +108,19 @@ def main():
         # The provider answers after 9 seconds and Dispatch waits 5. Reading the
         # screen can take longer than that on a hosted emulator, so the first run
         # measures the waiting screen and the second one cancels without reading.
+        # Reading the screen waits until nothing moves, so the shuffling cards have to stand still here.
+        shell("settings", "put", "global", "animator_duration_scale", "0")
         start("qa.SLOW")
         cancel_at = waiting_cancel()
+        shell("settings", "put", "global", "animator_duration_scale", "1")
         find(refused)
         time.sleep(5)
         assert not visible("Text file"), "A late provider result was shown"
         print("PASS bounded provider wait and late-result suppression")
-        start("qa.SLOW")
-        time.sleep(1)
-        shell("input", "tap", *cancel_at)
+        for package in (PACKAGE, RECIPIENT, SOURCE):
+            shell("am", "force-stop", package)
+        # In one go on the phone: Dispatch waits five seconds, and a slow computer can need longer between two commands.
+        shell("am start -W -n %s/.SendActivity -a qa.SLOW > /dev/null; sleep 2; input tap %s %s" % (SOURCE, *cancel_at))
         # Cancelling closes the sheet. A timeout would leave the refusal instead,
         # so an empty screen now and after the late answer shows a real cancel.
         time.sleep(1)
@@ -158,6 +163,7 @@ def main():
         report(shell)
         raise
     finally:
+        shell("settings", "put", "global", "animator_duration_scale", "1")
         for package in (PACKAGE, RECIPIENT, SOURCE):
             shell("am", "force-stop", package)
         shell("rm", "-f", "/sdcard/dispatch-shared-file-smoke.xml")

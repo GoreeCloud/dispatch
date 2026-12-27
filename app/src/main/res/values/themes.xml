@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Theme.Dispatch" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/widget_ground</item>
+    </style>
     <!-- Slides over the app where a link was tapped. The sheet draws its own shade and movement. -->
     <style name="Theme.Dispatch.Open" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>

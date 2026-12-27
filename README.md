@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.13 |
+| Internal document revision | rev.14 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-26T16:44:54+00:00 |
+| Last edited | 2026-12-27T05:17:39+00:00 |
 | Status | Development preview |
 
 **Your links. Your apps. Your choice.**
@@ -21,4 +21,4 @@ The first target is native Android (Kotlin and Jetpack Compose). Users will be a
 - [Competitive objectives](docs/COMPETITIVE-OBJECTIVES.md)
 - [Security scope](SECURITY.md)
 
-Licensed under Apache-2.0; see [LICENSE](LICENSE). No third-party code is imported. Independent deployments must use their own infrastructure, endpoints and credentials. Local routing must not require an account or server.
+Licensed under Apache-2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE.md). The only copied code is GoreeCloud UI, in `vendor/gc-ui`. Independent deployments must use their own infrastructure, endpoints and credentials. Local routing must not require an account or server.

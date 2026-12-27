@@ -7,6 +7,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,6 +27,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -101,9 +105,21 @@ fun HandOfCards(apps: List<Handler>, chosen: Int, note: (Handler) -> String, cho
         held = place
         scope.launch { turn.snapTo(place) }
     }
-    Box(modifier.fillMaxWidth().height(262.dp).draggable(drag, Orientation.Horizontal, enabled = count > 1,
+    // A busy phone can report only the start of a quick swipe, and the rest when the finger lifts. Dragging leaves that rest out,
+    // so the whole way of the finger is measured here.
+    var way by remember { mutableFloatStateOf(0f) }
+    Box(modifier.fillMaxWidth().height(262.dp).pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            way = 0f
+            do {
+                val finger = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                way = finger.position.x - down.position.x
+            } while (finger.pressed)
+        }
+    }.draggable(drag, Orientation.Horizontal, enabled = count > 1,
         onDragStarted = { start = turn.value; held = start },
-        onDragStopped = { velocity -> val speed = -velocity / step; go(Hand.rest(held, start, speed / 4f, count), speed) }), Alignment.TopCenter) {
+        onDragStopped = { velocity -> val speed = -velocity / step; go(Hand.rest(start - way / step, start, speed / 4f, count), speed) }), Alignment.TopCenter) {
         apps.forEachIndexed { index, app ->
             val far = Hand.distance(index, turn.value, count)
             if (abs(far) < 2f) {

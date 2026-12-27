@@ -28,7 +28,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          for name in ('README.md','SECURITY.md','docs/CHANGELOGS.md','docs/IMPLEMENTED FEATURES.md','docs/PLANNED FEATURES.md',
+          for name in ('README.md','SECURITY.md','NOTICE.md','docs/CHANGELOGS.md','docs/IMPLEMENTED FEATURES.md','docs/PLANNED FEATURES.md',
                        'docs/ROADMAP.md','docs/COMPETITIVE-OBJECTIVES.md','docs/INTEGRATIONS.md'):
               text=Path(name).read_text(encoding='utf-8')
               assert text.startswith('# ')
@@ -36,6 +36,13 @@ jobs:
           assert 'Apache License' in Path('LICENSE').read_text(encoding='utf-8')
           PY
       - run: python3 tests/backup_policy.py
+      - run: python3 vendor/gc-ui/verify.py
+      - name: Load the build plugins
+        shell: bash
+        # Only the download is tried again. The build and the checks run once.
+        run: |
+          for try in 1 2 3; do gradle --no-daemon -q help > /dev/null && exit 0; echo "Download failed, try $try"; sleep 20; done
+          exit 1
       - run: gradle --no-daemon --max-workers=2 :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
       - name: Inspect debug package
         run: |

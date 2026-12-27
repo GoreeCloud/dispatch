@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.4 |
+| Internal document revision | rev.5 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-26T23:10:37+00:00 |
+| Last edited | 2026-12-27T05:17:39+00:00 |
 | Status | Development preview |
 
 No version has been released. Every entry is a development preview on a branch. Dates are UTC.
@@ -14,6 +14,20 @@ No version has been released. Every entry is a development preview on a branch. 
 - Tests: runtime evidence is collected before the test packages are stopped, and lists every package on screen.
 - Tests: the slow-provider check no longer races the five-second wait limit.
 - Documentation: the six records that every GoreeCloud repository keeps are complete.
+
+## 0.1.0-dev.15 — 2026-12-27
+
+- New home screen from the founder-approved drawings: every remembered app and rule of a profile in one list, to change, limit in time or forget.
+- A rule is one sentence, and shows what it would do before it is saved.
+- Settings with profiles, appearance, frosted glass, screenshots, AI, setup and tips, bug report and about.
+- Three tips point at the real controls the first time a link arrives.
+- A picked file opens in the same sheet as a shared one.
+- GoreeCloud UI brings the frosted glass and the screenshot setting.
+- Security problems have a private way: the report page leads to GoreeCloud Support.
+- Fixed: the rest of a very quick swipe was lost when a busy phone reported it only as the finger lifted.
+- Changed: a rule has “Wins over other rules” in place of a number from 0 to 100. Older rules keep their number until that switch is used.
+- Changed: a bug report leaves out empty parts, and its version line starts switched on.
+- Removed: the old single-page screen.
 
 ## 0.1.0-dev.14 — 2026-12-26
 

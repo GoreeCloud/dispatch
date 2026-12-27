@@ -66,6 +66,7 @@ fun Setup(apps: List<Handler>, linksComeHere: Boolean, openAndroid: () -> Boolea
     BackHandler { if (index > 0) turn(-1) else finish(GuideState.DISMISSED) }
     LaunchedEffect(linksComeHere) { if (asked && linksComeHere && step == IntroStep.LINKS) { asked = false; turn(1) } }
     CompositionLocalProvider(LocalLook provides Cocoa) {
+        BarSymbols(overShade = false)
         AnimatedContent(step, Modifier.fillMaxSize().background(Cocoa.ground), label = "step", transitionSpec = {
             val way = if (targetState > initialState) 1 else -1
             (slideInHorizontally { way * it / 5 } + fadeIn()) togetherWith fadeOut()

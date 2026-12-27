@@ -13,7 +13,7 @@ data class BugDraft(val summary: String = "", val description: String = "", val 
         return buildString {
             append("GoreeCloud Dispatch — bug report")
             if (includeVersion) append("\nVersion: ").append(version.take(80))
-            sections.forEach { (label, value) -> append("\n\n").append(label).append("\n").append(value.trim()) }
+            sections.filter { it.second.isNotBlank() }.forEach { (label, value) -> append("\n\n").append(label).append("\n").append(value.trim()) }
         }
     }
 }

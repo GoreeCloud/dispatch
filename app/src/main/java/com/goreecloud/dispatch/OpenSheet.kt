@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,8 +22,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -35,17 +40,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 private enum class Page { HAND, LIST, INSIDE }
 
 @Composable
 fun OpenSheet(arrival: Arrival, waiting: Boolean, notice: String, finder: AppFinder, links: PreferenceStore, rules: RuleStore,
               types: MimePreferenceStore, openLink: (WebLink, String, Rect) -> Boolean, openFile: (FileRoute, String, Rect) -> Unit,
-              copy: (WebLink) -> Unit, share: (WebLink) -> Unit, close: () -> Unit) {
+              copy: (WebLink) -> Unit, share: (WebLink) -> Unit, close: () -> Unit, tipsDue: Boolean, tipsDone: () -> Unit) {
     var page by remember { mutableStateOf(Page.HAND) }
     BackHandler { if (page == Page.HAND) close() else page = Page.HAND }
     when (arrival) {
-        is Arrival.Link -> LinkArrival(arrival.link, page, { page = it }, notice, finder, links, rules, openLink, copy, share, close)
+        is Arrival.Link -> LinkArrival(arrival.link, page, { page = it }, notice, finder, links, rules, openLink, copy, share, close, tipsDue, tipsDone)
         is Arrival.File -> FileArrival(arrival.file, page, { page = it }, waiting, notice, finder, types, openFile, close)
         Arrival.Checking -> Sheet("Checking the file", close) { Waiting(close) }
         is Arrival.Refused -> Sheet("Cannot be opened", close) { Refused(arrival.why, close) }
@@ -54,7 +60,7 @@ fun OpenSheet(arrival: Arrival, waiting: Boolean, notice: String, finder: AppFin
 
 /** The sheet over the other app. It scrolls when the screen is low or the text is large. */
 @Composable
-private fun Sheet(title: String, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun Sheet(title: String, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val look = LocalLook.current
     val shown = remember { Animatable(0f) }
     BarSymbols(overShade = true)
@@ -73,7 +79,7 @@ private fun Sheet(title: String, close: () -> Unit, content: @Composable ColumnS
             .pointerInput(Unit) { }
             .semantics { paneTitle = title }
             .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom))
             .padding(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 24.dp)) {
             Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).background(look.line, CircleShape))
             content()
@@ -82,14 +88,15 @@ private fun Sheet(title: String, close: () -> Unit, content: @Composable ColumnS
 }
 
 @Composable
-private fun Notice(text: String) {
+fun Notice(text: String) {
     if (text.isNotEmpty()) Text(text, Modifier.fillMaxWidth().padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
         color = LocalLook.current.accent, style = words(15, 20, FontWeight.SemiBold), textAlign = TextAlign.Center)
 }
 
 @Composable
 private fun LinkArrival(original: WebLink, page: Page, go: (Page) -> Unit, notice: String, finder: AppFinder, links: PreferenceStore,
-                        rules: RuleStore, open: (WebLink, String, Rect) -> Boolean, copy: (WebLink) -> Unit, share: (WebLink) -> Unit, close: () -> Unit) {
+                        rules: RuleStore, open: (WebLink, String, Rect) -> Boolean, copy: (WebLink) -> Unit, share: (WebLink) -> Unit, close: () -> Unit,
+                        tipsDue: Boolean, tipsDone: () -> Unit) {
     val lens = remember(original) { Lens.inspect(original) }
     // The original stays chosen until the person decides otherwise.
     var clean by remember(original) { mutableStateOf(false) }
@@ -104,8 +111,16 @@ private fun LinkArrival(original: WebLink, page: Page, go: (Page) -> Unit, notic
     var card by remember { mutableStateOf(Rect.Zero) }
     val app = shown.apps.firstOrNull { it.id == chosen } ?: shown.apps.firstOrNull()
 
+    val spots = remember { TipSpots() }
+    val reveal = remember { BringIntoViewRequester() }
+    var tips by remember { mutableStateOf(false) }
+    // The tips wait until the cards are dealt. They need a second card to swipe to.
+    LaunchedEffect(tipsDue, spots.ready, page, shown.apps.size) {
+        tips = false
+        if (tipsDue && spots.ready && page == Page.HAND && shown.apps.size > 1) { delay(900); reveal.bringIntoView(); tips = true }
+    }
     if (page == Page.INSIDE) { Inside(original, lens, clean, { clean = it }, notice, { copy(link) }) { go(Page.HAND) }; return }
-    Sheet(if (page == Page.LIST) "Open with" else "Open a link", close) {
+    Box(if (tips) Modifier.clearAndSetSemantics { } else Modifier) { Sheet(if (page == Page.LIST) "Open with" else "Open a link", close) {
         if (app == null) {
             Empty("No app here opens this link", "A browser on this phone may be switched off. You can still copy the link or share it.", close) {
                 Notice(notice)
@@ -130,7 +145,7 @@ private fun LinkArrival(original: WebLink, page: Page, go: (Page) -> Unit, notic
                     Heading(link.host)
                     if (link.rawPath != "/") Text(link.rawPath, color = LocalLook.current.soft, style = words(15, 20), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
-                GlyphButton(Glyph.look, "Look inside this link") { go(Page.INSIDE) }
+                GlyphButton(Glyph.look, "Look inside this link", Modifier.onGloballyPositioned { spots.inside = it.boundsInRoot() }) { go(Page.INSIDE) }
                 GlyphButton(Glyph.close, "Close without opening", Modifier.offset(x = 12.dp)) { close() }
             }
             if (lens.status == LensStatus.CLEANUP_AVAILABLE) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -140,13 +155,14 @@ private fun LinkArrival(original: WebLink, page: Page, go: (Page) -> Unit, notic
                     Modifier.weight(1f).padding(horizontal = 10.dp), color = LocalLook.current.ink, style = words(15, 20))
                 QuietButton(if (clean) "Keep them" else if (count == 1) "Remove it" else "Remove them", Modifier.offset(x = 12.dp), LocalLook.current.accent, true) { clean = !clean }
             } else Spacer(Modifier.height(12.dp))
-            HandOfCards(shown.apps, shown.apps.indexOf(app), ::why, { chosen = shown.apps[it].id }, { card = it }, Modifier.padding(top = 10.dp))
+            HandOfCards(shown.apps, shown.apps.indexOf(app), ::why, { chosen = shown.apps[it].id }, { card = it; spots.card = it }, Modifier.padding(top = 10.dp))
             if (shown.apps.size > 1) QuietButton("Swipe the cards, or see all ${shown.apps.size} apps", Modifier.align(Alignment.CenterHorizontally)) { go(Page.LIST) }
             Spacer(Modifier.height(16.dp))
         }
         if (shown.why == Reason.AMBIGUOUS) Text("Two of your rules disagree here, so nothing was put first.", color = LocalLook.current.warn, style = words(14, 20))
         SwitchRow("Put ${app.label} first for this site",
-            if (ruled) "Your rule for this page still comes before it" else "You still tap to open, every time", saved?.targetId == app.id) { on ->
+            if (ruled) "Your rule for this page still comes before it" else "You still tap to open, every time", saved?.targetId == app.id,
+            Modifier.bringIntoViewRequester(reveal).onGloballyPositioned { spots.first = it.boundsInRoot() }) { on ->
             val now = System.currentTimeMillis()
             val done = if (on) PreferenceCodec.create(link.host, app.id, null)?.let { links.save(it, now) } == true else links.forget(link.host)
             problem = if (done) "" else "That could not be saved."
@@ -158,7 +174,8 @@ private fun LinkArrival(original: WebLink, page: Page, go: (Page) -> Unit, notic
                 problem = "${app.label} is no longer available. Choose another app."; look++
             }
         }
-    }
+    } }
+    if (tips) Tips(spots, tipsDone)
 }
 
 @Composable

@@ -99,6 +99,15 @@ def main():
 
     try:
         shell("cmd", "uimode", "night", "no")
+        start(CLEAN)
+        tap("No tips")
+        # The first touch after a cold start, when the phone is busiest.
+        for turn in range(8):
+            start(CLEAN)
+            before = front()[0]
+            swipe(True)
+            assert front()[0] != before, "Swipe %d after a cold start was lost" % (turn + 1)
+        print("PASS the first swipe after a cold start, eight times")
         start(TAGGED)
         find("recipes.example.org")
         find("2 tracking tags in this link")
@@ -128,6 +137,12 @@ def main():
         find("2 tracking tags in this link")
         tap("Remove them")
         find("Opens without tracking tags")
+        start("https://recipes.example.org/autumn?token=synthetic")
+        absent("tracking tag")
+        shell("am", "force-stop", PACKAGE)
+        shell("am", "start", "-W", "-n", PACKAGE + "/.OpenActivity", "-a", "android.intent.action.SEND", "-t", "text/plain", "--es", "android.intent.extra.TEXT", TAGGED)
+        find("2 tracking tags in this link")
+        print("PASS a link shared as text, and unknown parts left alone")
         print("PASS the original stays until the tags are removed by choice")
 
         tap("see all")

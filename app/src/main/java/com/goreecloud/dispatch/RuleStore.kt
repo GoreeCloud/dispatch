@@ -12,5 +12,6 @@ class RuleStore(context: Context, profile: DispatchProfile = DispatchProfile.PER
         if (rule.expiresAt != null || (!prefs.contains(valid.id) && prefs.all.size >= Studio.LIMIT)) return false
         return prefs.edit().putString(valid.id, Studio.encode(valid)).commit()
     }
+    fun clear(): Boolean = prefs.edit().clear().commit()
     fun delete(id: String): Boolean = prefs.edit().remove(id).commit()
 }
