@@ -2,8 +2,7 @@ package com.goreecloud.dispatch
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
@@ -55,7 +55,8 @@ fun Tips(spots: TipSpots, done: () -> Unit) {
     var step by remember { mutableIntStateOf(0) }
     val tip = Tip.entries[step]
     BackHandler { if (step > 0) step-- else done() }
-    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, enabled = true, onClick = { })) {
+    // Nothing under the tips can be touched meanwhile.
+    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         val spot = when (tip) { Tip.SWIPE -> spots.card; Tip.FIRST -> spots.first; Tip.INSIDE -> spots.inside }
         Layout({
             Box(Modifier.fillMaxSize().drawBehind {

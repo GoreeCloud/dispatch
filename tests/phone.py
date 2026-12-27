@@ -66,7 +66,9 @@ class Phone:
         time.sleep(0.8)
 
     def write(self, field, text):
-        self.tap(field)
+        """Types into a field. Without a name the field already has the cursor."""
+        if field:
+            self.tap(field)
         self.shell("input", "text", text.replace(" ", "%s"))
         time.sleep(0.6)
 

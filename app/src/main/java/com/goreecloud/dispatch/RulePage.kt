@@ -16,6 +16,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -135,7 +137,9 @@ private fun Question(title: String, help: String, start: String, hint: String, r
     fun finish() { val value = read(typed); if (value == null) problem = wrong else done(value) }
     Title(title, close)
     Text(help, Modifier.padding(bottom = 16.dp), color = LocalLook.current.soft, style = words(16, 23))
-    Typed(typed, { typed = it.take(2048); problem = "" }, title, Modifier.fillMaxWidth(), hint,
+    val field = remember { FocusRequester() }
+    LaunchedEffect(Unit) { field.requestFocus() }
+    Typed(typed, { typed = it.take(2048); problem = "" }, title, Modifier.fillMaxWidth().focusRequester(field), hint,
         keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done, autoCorrectEnabled = false), actions = KeyboardActions(onDone = { finish() }))
     Notice(problem)
     MainButton("Done", Modifier.padding(top = 16.dp)) { finish() }

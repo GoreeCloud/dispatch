@@ -99,9 +99,20 @@ def main():
 
     try:
         shell("cmd", "uimode", "night", "no")
-        start(TAGGED)
-        # The tips of the first link have their own suite.
+        shell("setprop", "log.tag.DispatchHand", "DEBUG")
+        start(CLEAN)
         tap("No tips")
+        # The first touch after a cold start, when the phone is busiest.
+        for turn in range(8):
+            start(CLEAN)
+            before = front()[0]
+            shell("logcat", "-c")
+            swipe(True)
+            if front()[0] == before:
+                print(shell("logcat", "-d", "-s", "DispatchHand:D", "InputDispatcher:*", "Choreographer:*")[-6000:], flush=True)
+                raise AssertionError("Swipe %d after a cold start was lost" % (turn + 1))
+        print("PASS the first swipe after a cold start, eight times")
+        start(TAGGED)
         find("recipes.example.org")
         find("2 tracking tags in this link")
         shot("link-light")

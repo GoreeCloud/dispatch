@@ -83,10 +83,14 @@ fun HandOfCards(apps: List<Handler>, chosen: Int, note: (Handler) -> String, cho
         spread.animateTo(1f, keyframes { durationMillis = 620; 0f at 210; 1.06f at 480 using SLOW_IN_OUT })
     }
     LaunchedEffect(chosen, apps) {
+        trace("chosen $chosen turn ${turn.value} aim ${turn.targetValue}")
         if (chosen in apps.indices && Hand.front(turn.targetValue, count) != chosen)
             turn.animateTo(Hand.towards(chosen, turn.value, count), tween(380, easing = SLOW_IN_OUT))
     }
+    // Temporary, for the lost first swipe: silent unless a tester turns this tag on. Numbers only.
+    fun trace(what: String) { if (android.util.Log.isLoggable("DispatchHand", android.util.Log.DEBUG)) android.util.Log.d("DispatchHand", what) }
     fun go(target: Float, speed: Float = 0f) {
+        trace("go $target speed $speed from ${turn.value} aim ${turn.targetValue}")
         choose(Hand.front(target, count))
         scope.launch { turn.animateTo(target, spring(0.82f, 320f, 0.002f), speed) }
     }
@@ -99,10 +103,11 @@ fun HandOfCards(apps: List<Handler>, chosen: Int, note: (Handler) -> String, cho
         val next = held - delta / step
         val place = if (Hand.goesRound(count)) next else next.coerceIn(-0.25f, count - 0.75f)
         held = place
+        trace("drag $delta held $place turn ${turn.value}")
         scope.launch { turn.snapTo(place) }
     }
     Box(modifier.fillMaxWidth().height(262.dp).draggable(drag, Orientation.Horizontal, enabled = count > 1,
-        onDragStarted = { start = turn.value; held = start },
+        onDragStarted = { start = turn.value; held = start; trace("start $start of $count") },
         onDragStopped = { velocity -> val speed = -velocity / step; go(Hand.rest(held, start, speed / 4f, count), speed) }), Alignment.TopCenter) {
         apps.forEachIndexed { index, app ->
             val far = Hand.distance(index, turn.value, count)
