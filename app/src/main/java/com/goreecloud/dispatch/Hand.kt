@@ -25,13 +25,16 @@ object Hand {
         return if (goesRound(count)) nearest.mod(count) else nearest.coerceIn(0, count - 1)
     }
 
-    /** The place to come to rest after a drag. A quick flick moves one card on, never more. */
+    /**
+     * The place to come to rest after a drag: one card on at most. How far the finger moved decides first.
+     * The measured speed only helps a short flick, because it can point the wrong way when a phone reports few movements.
+     */
     fun rest(turn: Float, start: Float, flick: Float, count: Int): Float {
         val from = floor(start + 0.5f)
         val target = when {
+            abs(turn - from) > 0.3f -> from + sign(turn - from)
             flick > 0.6f -> from + 1f
             flick < -0.6f -> from - 1f
-            abs(turn - from) > 0.3f -> from + sign(turn - from)
             else -> from
         }
         return if (goesRound(count)) target else target.coerceIn(0f, (count - 1).coerceAtLeast(0).toFloat())

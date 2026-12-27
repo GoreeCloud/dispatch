@@ -94,10 +94,15 @@ def main():
         tap("Not now")
         find("Swipe, then tap")
         shot("setup-3")
-        front = next(n.get("content-desc") for n in nodes() if ", app 1 of " in (n.get("content-desc") or ""))
-        shell("input", "swipe", "760", "700", "320", "700", "180")
-        time.sleep(1)
-        absent(front)
+        def place():
+            return next(int(m.group(1)) for m in (re.search(r", app (\d+) of \d+", n.get("content-desc") or "") for n in nodes()) if m)
+        # Several times, and quicker each time: one lost swipe in many is still a fault.
+        for turn, quick in enumerate((180, 140, 100, 80, 60, 180, 60, 180)):
+            before = place()
+            left = turn % 2 == 0
+            shell("input", "swipe", *(("760", "700", "320", "700") if left else ("320", "700", "760", "700")), str(quick))
+            time.sleep(1)
+            assert place() == before + (1 if left else -1), "Swipe %d of %d ms did not move the hand" % (turn + 1, quick)
         tap("Open in ", part=True)
         find("It all stays on this phone")
         shot("setup-4")

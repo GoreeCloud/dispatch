@@ -24,6 +24,10 @@ class HandTest {
         }
     }
     @Test fun aFlickMovesOneCard() { assertEquals(1f, Hand.rest(0.1f, 0f, 9f, 5), 0f); assertEquals(-1f, Hand.rest(-0.1f, 0f, -9f, 5), 0f) }
+    @Test fun distanceWinsOverAWrongSpeed() {
+        assertEquals(1f, Hand.rest(1.2f, 0f, -9f, 2), 0f); assertEquals(0f, Hand.rest(-0.2f, 1f, 9f, 2), 0f)
+        assertEquals(1f, Hand.rest(0.8f, 0f, -9f, 5), 0f); assertEquals(-1f, Hand.rest(-0.8f, 0f, 9f, 5), 0f)
+    }
     @Test fun aSmallDragComesBack() { assertEquals(2f, Hand.rest(2.2f, 2f, 0f, 5), 0f); assertEquals(3f, Hand.rest(2.4f, 2f, 0f, 5), 0f) }
     @Test fun shortestWay() { assertEquals(-1f, Hand.towards(3, 0f, 4), 0f); assertEquals(4f, Hand.towards(0, 3f, 4), 0f) }
     @Test fun closedStackHasNoSpread() { val p = Hand.pose(1f, 0f); assertEquals(0f, p.x, 0f); assertEquals(0f, p.degrees, 0f) }
