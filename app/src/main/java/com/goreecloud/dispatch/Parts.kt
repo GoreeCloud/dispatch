@@ -1,5 +1,6 @@
 package com.goreecloud.dispatch
 
+import android.app.Activity
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,12 +15,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -29,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 
 fun words(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) =
     TextStyle(fontSize = size.sp, lineHeight = line.sp, fontWeight = weight, letterSpacing = if (size > 20) (-0.016).em else 0.em)
@@ -56,6 +60,20 @@ fun QuietButton(text: String, modifier: Modifier = Modifier, color: Color = Loca
 @Composable
 fun GlyphButton(glyph: ImageVector, label: String, modifier: Modifier = Modifier, color: Color = LocalLook.current.soft, onClick: () -> Unit) =
     IconButton(onClick, modifier.size(48.dp)) { Icon(glyph, label, tint = color) }
+
+/** Android's clock and buttons: light over the shade and at night, dark on cream. */
+@Composable
+fun BarSymbols(overShade: Boolean) {
+    val view = LocalView.current
+    val dark = LocalLook.current.dark
+    LaunchedEffect(overShade, dark) {
+        val window = (view.context as? Activity)?.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !overShade && !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
+}
 
 /** A labelled switch. The whole row is the control. */
 @Composable

@@ -125,6 +125,7 @@ def main():
         print("PASS slow-provider cancellation and stale-result suppression")
         # For the comparison with the drawings only. A picture takes too long inside the timed runs.
         start("qa.SLOW")
+        time.sleep(1.5)
         shot("waiting-light")
         # Save only the exact MIME type and recipient in the current profile.
         first = "Put " + app + " first for text files"

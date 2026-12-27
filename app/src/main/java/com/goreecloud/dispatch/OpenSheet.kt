@@ -57,6 +57,7 @@ fun OpenSheet(arrival: Arrival, waiting: Boolean, notice: String, finder: AppFin
 private fun Sheet(title: String, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val look = LocalLook.current
     val shown = remember { Animatable(0f) }
+    BarSymbols(overShade = true)
     LaunchedEffect(Unit) { shown.animateTo(1f, tween(240, easing = LinearOutSlowInEasing)) }
     val high = LocalConfiguration.current.screenHeightDp.dp
     // Edge to edge on phones, a centered sheet on tablets.
@@ -248,6 +249,7 @@ private fun Inside(original: WebLink, lens: LensResult, clean: Boolean, choose: 
     val look = LocalLook.current
     val removable = lens.status == LensStatus.CLEANUP_AVAILABLE
     val parts = remember(original) { LinkParts.read(original, lens) }
+    BarSymbols(overShade = false)
     Box(Modifier.fillMaxSize().background(look.ground), Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 600.dp).fillMaxSize().semantics { paneTitle = "Inside this link" }.verticalScroll(rememberScrollState())
             .windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {

@@ -49,6 +49,12 @@ def main():
     def nodes():
         return screen(shell, DUMP)
 
+    def bars(where):
+        # What Dispatch asks Android for. The test phone does not always draw its buttons that way.
+        for part in shell("dumpsys", "window", "windows").split("Window #"):
+            if "OpenActivity" in part.split("\n")[0]:
+                print("Bars on the", where + ":", sorted(set(re.findall(r"LIGHT_\w+_BARS", part))) or "light symbols", flush=True)
+
     def match(node, text, package):
         return node.get("package") == package and any(text in (node.get(k) or "") for k in ("text", "content-desc"))
 
@@ -97,6 +103,7 @@ def main():
         find("recipes.example.org")
         find("2 tracking tags in this link")
         shot("link-light")
+        bars("light sheet")
         name, count = front()
         assert count >= 3, "Expected at least three synthetic or system apps, found %d" % count
         seen = [name]
@@ -163,6 +170,7 @@ def main():
         shell("cmd", "uimode", "night", "yes")
         start(TAGGED)
         shot("link-dark")
+        bars("dark sheet")
         tap("Look inside this link")
         tap("Without tags")
         shot("inside-dark")
@@ -173,6 +181,7 @@ def main():
         # Large text on the same small screen: the button must still be reachable.
         shell("settings", "put", "system", "font_scale", "1.8")
         start(TAGGED)
+        time.sleep(1)
         shot("link-large-text")
         find("Open in ")
         shot("link-large-text-end")

@@ -34,9 +34,11 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.core.graphics.drawable.toBitmap
@@ -135,17 +137,21 @@ private fun AppCard(app: Handler, note: String, pose: Hand.Pose, far: Float, isF
     Box(modifier.size(194.dp, 248.dp).background(look.ground, RoundedCornerShape(54.dp)).padding(8.dp)
         .clip(RoundedCornerShape(46.dp)).background(side)
         .drawBehind { if (pose.front > 0f) drawCircle(look.front, radius = 170.dp.toPx() * pose.front) }, Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            AppIcon(app.id, 100.dp, Modifier.graphicsLayer {
-                translationX = 50.dp.toPx() * near * sign; translationY = -34.dp.toPx() * near
-                scaleX = 1f - 0.38f * near; scaleY = scaleX
-            })
-            Column(Modifier.graphicsLayer { alpha = (1f - 2f * near).coerceIn(0f, 1f) }.padding(horizontal = 12.dp).clearAndSetSemantics { },
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(app.label, color = look.onFront, style = words(23, 28, FontWeight.ExtraBold), maxLines = if (isFront) 2 else 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = 23.sp, stepSize = 1.sp),
-                    overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                if (note.isNotEmpty()) Text(note, color = look.onFrontSoft, style = words(14, 20), textAlign = TextAlign.Center, maxLines = 2)
+        // A card has a fixed size. The full text size is on the button and in the plain list.
+        val density = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.25f))) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                AppIcon(app.id, 100.dp, Modifier.graphicsLayer {
+                    translationX = 50.dp.toPx() * near * sign; translationY = -34.dp.toPx() * near
+                    scaleX = 1f - 0.38f * near; scaleY = scaleX
+                })
+                Column(Modifier.graphicsLayer { alpha = (1f - 2f * near).coerceIn(0f, 1f) }.padding(horizontal = 12.dp).clearAndSetSemantics { },
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(app.label, color = look.onFront, style = words(23, 28, FontWeight.ExtraBold).copy(lineHeight = 1.2.em), maxLines = if (isFront) 2 else 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = 23.sp, stepSize = 1.sp),
+                        overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                    if (note.isNotEmpty()) Text(note, color = look.onFrontSoft, style = words(14, 20), textAlign = TextAlign.Center, maxLines = 2)
+                }
             }
         }
     }
