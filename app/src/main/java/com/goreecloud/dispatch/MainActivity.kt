@@ -16,9 +16,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -110,6 +113,16 @@ class MainActivity : ComponentActivity() {
         if (guidePrefs.edit().putBoolean("tips_visible", false).commit()) tipsVisible = false
     }
     private fun reopenGuide() { guideOpen = true }
+    private val finder by lazy { AppFinder(this) }
+    private var linksComeHere by mutableStateOf(false)
+    override fun onResume() {
+        super.onResume()
+        linksComeHere = finder.linksComeHere()
+    }
+    private fun openDefaultApps(): Boolean = try {
+        startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+        true
+    } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
     private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val expected = pickerRevision
         pickerRevision = null
@@ -140,11 +153,17 @@ class MainActivity : ComponentActivity() {
         guideOpen = GuideState.decode(guidePrefs.getString("state", null)).showAutomatically
         tipsVisible = guidePrefs.getBoolean("tips_visible", true)
         setContent {
-            MaterialTheme {
+            LaunchedEffect(guideOpen) {
+                // The setup is brown day and night, so the clock and the buttons stay light there.
+                val clear = android.graphics.Color.TRANSPARENT
+                if (guideOpen) enableEdgeToEdge(SystemBarStyle.dark(clear), SystemBarStyle.dark(clear)) else enableEdgeToEdge()
+                if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = !guideOpen
+            }
+            if (guideOpen) DispatchTheme { Setup(remember { finder.forPractice() }, linksComeHere, ::openDefaultApps, ::finishGuide) }
+            else MaterialTheme {
                 key(revision) {
                     val file = picked
-                    if (guideOpen) OnboardingScreen(::finishGuide)
-                    else if (settingsOpen) SettingsScreen(appVersion(), ::shareReport, ::openHelp, ::reopenGuide) { settingsOpen = false }
+                    if (settingsOpen) SettingsScreen(appVersion(), ::shareReport, ::openHelp, ::reopenGuide) { settingsOpen = false }
                     else if (file != null) key(profile) {
                         val mimePrefs = remember(profile) { MimePreferenceStore(this@MainActivity, profile) }
                         FileScreen(file, ::discoverFile, ::openFile, providerBusy, fileNotice, profile, mimePrefs, ::cancelFile)
@@ -248,14 +267,9 @@ class MainActivity : ComponentActivity() {
     private fun openHelp(url: String): Boolean = try {
         if (url !in setOf("https://github.com/GoreeCloud/dispatch", "https://github.com/GoreeCloud/dispatch/issues")) false
         else {
-            val target = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
-            val handler = discoverIntent(target).firstOrNull()
-            if (handler == null) false else {
-                val chooser = Intent.createChooser(target, "Open documentation")
-                chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, MainActivity::class.java)))
-                startActivity(chooser)
-                true
-            }
+            // Dispatch's own links go through its own sheet, like every other link.
+            startActivity(OpenActivity.show(this, WebLink.parse(url)))
+            true
         }
     } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
 
@@ -290,7 +304,7 @@ class MainActivity : ComponentActivity() {
             val opened = try {
                 if (valid == null || !readGranted(uri) || discoverFile(file).none { it.id == id }) false
                 else {
-                    val outgoing = fileIntent(file).setComponent(component).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    val outgoing = fileIntent(file).setComponent(component).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                     outgoing.clipData = ClipData.newRawUri("Selected file", uri)
                     startActivity(outgoing)
                     picked = null
@@ -327,7 +341,7 @@ class MainActivity : ComponentActivity() {
         val component = ComponentName.unflattenFromString(id) ?: return false
         if (component.packageName == packageName) return false
         return try {
-            startActivity(viewIntent(link).setComponent(component))
+            startActivity(viewIntent(link).setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             finish()
             true
         } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }

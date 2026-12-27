@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.4 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-26T17:49:56+00:00 |
+| Last edited | 2026-12-26T23:10:37+00:00 |
 | Status | Development preview |
 
 These capabilities exist in source on development branches. None is on `main`, released or accepted on a physical device. Platform: Android only.
@@ -23,6 +23,9 @@ These capabilities exist in source on development branches. None is on `main`, r
 | Bounded file checks | Other apps' file providers are asked in the background, with cancel and a five-second limit | dev.10 |
 | Remembered apps by file type | One preferred app for each supported file type in each profile | dev.11 |
 | Launcher icon | The approved icon as an adaptive icon, with a layer for themed icons | dev.12 |
+| Setup | Four steps with a practice hand, the way to Android's default apps, and a check whether links come to Dispatch | dev.14 |
+| Widget | “Paste link” in two sizes. A tap shows the apps for the copied link | dev.14 |
+| Arrival sheet | A tapped link or shared file slides over the current app: hand of cards, plain list, look inside, waiting and refusal, in light and dark. Nothing opens without a tap | dev.13 |
 
 ## Evidence
 
@@ -33,6 +36,7 @@ Each change runs unit tests, lint, a package check that fails on Internet permis
 - Android opens verified App Links directly, before Dispatch can offer a choice.
 - One file at a time. The file type is what the providing app declares, not a check of the content.
 - Rules and remembered apps are in private app storage without separate encryption. They are not synchronized, backed up or exportable.
-- The interface is a preview without its approved design, so the app is not installed or released.
+- The home screen, rules and settings do not have their approved design yet, so the app is not installed or released.
+- A remembered app set from the sheet has no end. One hour and one day can only be set on the old home screen for now.
 - The launcher icon was not seen on a physical phone yet.
 - Accessibility, physical devices, performance and recovery are untested.

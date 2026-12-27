@@ -1,5 +1,7 @@
 """Failure evidence for the disposable emulator suites. Synthetic content only."""
 import re
+import subprocess
+import time
 import xml.etree.ElementTree as ET
 
 DUMP = "/sdcard/dispatch-diagnostics.xml"
@@ -39,3 +41,16 @@ def report(shell):
     attempt("Diagnostics controls:", controls)
     attempt("Diagnostics process events:", process_events)
     attempt("Diagnostics cleanup:", lambda: shell("rm", "-f", DUMP) or "done")
+
+
+def screen(shell, path):
+    """Read the controls on screen. The emulator sometimes writes no file while something moves, so ask again."""
+    for attempt in range(4):
+        shell("rm", "-f", path)
+        try:
+            shell("uiautomator", "dump", path)
+            return list(ET.fromstring(shell("cat", path)).iter("node"))
+        except (subprocess.CalledProcessError, ET.ParseError):
+            if attempt == 3:
+                raise
+            time.sleep(0.5)

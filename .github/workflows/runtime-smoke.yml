@@ -8,7 +8,7 @@ permissions:
 jobs:
   runtime-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -69,7 +69,9 @@ jobs:
           adb -s emulator-5554 emu avd name | tr -d '\r' | grep -qx dispatch_qa
           test "$(adb -s emulator-5554 shell getprop ro.kernel.qemu | tr -d '\r')" = 1
           result=0
-          for suite in runtime_smoke profile_smoke file_smoke shared_file_smoke; do
+          export DISPATCH_SHOTS="$RUNNER_TEMP/shots"
+          mkdir -p "$DISPATCH_SHOTS"
+          for suite in setup_smoke open_smoke runtime_smoke profile_smoke file_smoke shared_file_smoke; do
             echo "Running independent suite: $suite"
             adb -s emulator-5554 shell pm clear com.goreecloud.dispatch | grep -qx Success
             # All inputs and applications in this disposable AVD are synthetic.
@@ -82,3 +84,10 @@ jobs:
             fi
           done
           exit "$result"
+      # Synthetic links and apps only. For comparing the screens with the approved drawings.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: screens-api-${{ matrix.api }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
