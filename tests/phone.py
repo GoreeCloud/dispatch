@@ -70,7 +70,10 @@ class Phone:
         if field:
             self.tap(field)
         self.shell("input", "text", text.replace(" ", "%s"))
-        time.sleep(0.6)
+        time.sleep(0.8)
+        # Close the keyboard like a person would, because it covers the buttons below. Back closes nothing else while it is open.
+        if "mInputShown=true" in self.shell("dumpsys", "input_method"):
+            self.back()
 
     def back(self):
         self.shell("input", "keyevent", "4")
