@@ -120,7 +120,7 @@ def main():
         for package in (PACKAGE, RECIPIENT, SOURCE):
             shell("am", "force-stop", package)
         # In one go on the phone: Dispatch waits five seconds, and a slow computer can need longer between two commands.
-        shell("am start -W -n %s/.SendActivity -a qa.SLOW > /dev/null; sleep 0.7; input tap %s %s" % (SOURCE, *cancel_at))
+        shell("am start -W -n %s/.SendActivity -a qa.SLOW > /dev/null; sleep 2; input tap %s %s" % (SOURCE, *cancel_at))
         # Cancelling closes the sheet. A timeout would leave the refusal instead,
         # so an empty screen now and after the late answer shows a real cancel.
         time.sleep(1)

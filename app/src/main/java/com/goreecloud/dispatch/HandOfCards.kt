@@ -7,6 +7,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,6 +27,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -74,8 +78,6 @@ fun HandOfCards(apps: List<Handler>, chosen: Int, note: (Handler) -> String, cho
     val scope = rememberCoroutineScope()
     val count = apps.size
     val turn = remember(apps) { Animatable(chosen.coerceAtLeast(0).toFloat()) }
-    // Temporary, for the lost first swipe: silent unless a tester turns this tag on. Numbers only.
-    fun trace(what: String) { if (android.util.Log.isLoggable("DispatchHand", android.util.Log.DEBUG)) android.util.Log.d("DispatchHand", what) }
     val rise = remember { Animatable(0f) }
     val spread = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -85,12 +87,10 @@ fun HandOfCards(apps: List<Handler>, chosen: Int, note: (Handler) -> String, cho
         spread.animateTo(1f, keyframes { durationMillis = 620; 0f at 210; 1.06f at 480 using SLOW_IN_OUT })
     }
     LaunchedEffect(chosen, apps) {
-        trace("chosen $chosen turn ${turn.value} aim ${turn.targetValue}")
         if (chosen in apps.indices && Hand.front(turn.targetValue, count) != chosen)
             turn.animateTo(Hand.towards(chosen, turn.value, count), tween(380, easing = SLOW_IN_OUT))
     }
     fun go(target: Float, speed: Float = 0f) {
-        trace("go $target speed $speed from ${turn.value} aim ${turn.targetValue}")
         choose(Hand.front(target, count))
         scope.launch { turn.animateTo(target, spring(0.82f, 320f, 0.002f), speed) }
     }
@@ -103,12 +103,23 @@ fun HandOfCards(apps: List<Handler>, chosen: Int, note: (Handler) -> String, cho
         val next = held - delta / step
         val place = if (Hand.goesRound(count)) next else next.coerceIn(-0.25f, count - 0.75f)
         held = place
-        trace("drag $delta held $place turn ${turn.value}")
         scope.launch { turn.snapTo(place) }
     }
-    Box(modifier.fillMaxWidth().height(262.dp).draggable(drag, Orientation.Horizontal, enabled = count > 1,
-        onDragStarted = { start = turn.value; held = start; trace("start $start of $count") },
-        onDragStopped = { velocity -> val speed = -velocity / step; go(Hand.rest(held, start, speed / 4f, count), speed) }), Alignment.TopCenter) {
+    // A busy phone can report only the start of a quick swipe, and the rest when the finger lifts. Dragging leaves that rest out,
+    // so the whole way of the finger is measured here.
+    var way by remember { mutableFloatStateOf(0f) }
+    Box(modifier.fillMaxWidth().height(262.dp).pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            way = 0f
+            do {
+                val finger = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                way = finger.position.x - down.position.x
+            } while (finger.pressed)
+        }
+    }.draggable(drag, Orientation.Horizontal, enabled = count > 1,
+        onDragStarted = { start = turn.value; held = start },
+        onDragStopped = { velocity -> val speed = -velocity / step; go(Hand.rest(start - way / step, start, speed / 4f, count), speed) }), Alignment.TopCenter) {
         apps.forEachIndexed { index, app ->
             val far = Hand.distance(index, turn.value, count)
             if (abs(far) < 2f) {

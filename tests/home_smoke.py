@@ -135,6 +135,9 @@ def choices():
 
 def profiles():
     p.home()
+    p.tap("Profile: Personal")
+    p.shot("profile-menu")
+    p.back()
     switch("Personal", "Family")
     p.find("Nothing here for Family")
     p.link(LINK)
@@ -191,7 +194,7 @@ def settings():
     p.shell("input", "keyevent", "3")
     time.sleep(1.5)
     p.start("-n", PACKAGE + "/.MainActivity", "-a", "android.intent.action.MAIN")
-    p.find("Settings", scroll=False)
+    p.find("Always allow", scroll=False)
     assert "Block" == (p.shell("run-as", PACKAGE, "cat", "shared_prefs/goree_screenshots.xml").split('name="app">')[1].split("<")[0]), "The temporary choice stayed"
     p.home()
     p.tap("Settings")
@@ -208,7 +211,6 @@ def settings():
     p.tap("Report a bug")
     p.write("What went wrong", "Synthetic problem")
     p.write("What happened", "Synthetic words")
-    p.back()
     p.shot("report")
     p.tap("Read it before sharing")
     p.find("Synthetic problem", part=True)
