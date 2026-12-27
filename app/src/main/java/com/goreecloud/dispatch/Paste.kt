@@ -11,7 +11,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
-import android.view.View
 import android.widget.RemoteViews
 
 /** Which of the approved sizes fits. */
@@ -44,8 +43,11 @@ class PasteWidget : AppWidgetProvider() {
     private fun view(context: Context, size: WidgetSize): RemoteViews {
         val open = PendingIntent.getActivity(context, 0,
             Intent(context, PasteActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
-        return RemoteViews(context.packageName, if (size == WidgetSize.WIDE) R.layout.widget_wide else R.layout.widget_small).apply {
-            if (size == WidgetSize.BUTTON) setViewVisibility(R.id.widget_picture, View.GONE)
+        return RemoteViews(context.packageName, when (size) {
+            WidgetSize.WIDE -> R.layout.widget_wide
+            WidgetSize.SMALL -> R.layout.widget_small
+            WidgetSize.BUTTON -> R.layout.widget_row
+        }).apply {
             setOnClickPendingIntent(android.R.id.background, open)
             setOnClickPendingIntent(R.id.widget_paste, open)
         }

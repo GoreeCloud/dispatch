@@ -86,6 +86,8 @@ def main():
         home()
         find("Step 1 of 4")
         shot("setup-1")
+        bars = set(re.findall(r"LIGHT_(?:STATUS|NAVIGATION)_BARS", shell("dumpsys", "window", "displays")))
+        print("Dark symbols asked for on:", sorted(bars) or "none", flush=True)
         tap("Show me how")
         find("Let links come here first")
         shot("setup-2")

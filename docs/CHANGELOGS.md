@@ -21,6 +21,7 @@ No version has been released. Every entry is a development preview on a branch. 
 - The setup opens Android's page for default apps and notices when Dispatch was chosen.
 - New widget “Paste link”, in a wide and a small size, light and dark. Only a tap reads the copied text, once.
 - Changed: Dispatch's own help links open in Dispatch's own sheet.
+- Fixed: a very quick swipe over the cards could be lost while the phone was busy.
 
 ## 0.1.0-dev.13 — 2026-12-26
 
@@ -30,6 +31,7 @@ No version has been released. Every entry is a development preview on a branch. 
 - Light and dark, large text, and own screens for waiting, refused links and files, and links that no app opens.
 - Changed: the first-use guide no longer stands in the way of a tapped link. It appears when Dispatch itself is opened.
 - Changed: cancelling a file check closes the sheet.
+- Fixed: the chosen app opens in its own task. Before, tapping the same link again brought that app back without asking.
 - Copied links are marked as sensitive, so Android does not show them in its clipboard preview.
 
 ## 0.1.0-dev.12 — 2026-12-26

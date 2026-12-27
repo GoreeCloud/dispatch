@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
@@ -89,14 +91,17 @@ fun HandOfCards(apps: List<Handler>, chosen: Int, note: (Handler) -> String, cho
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val step = with(LocalDensity.current) { 150.dp.toPx() } * if (rtl) -1f else 1f
     var start by remember { mutableFloatStateOf(0f) }
+    // The finger's place is kept apart from the drawing, so nothing of a quick swipe is lost when frames are slow.
+    var held by remember { mutableFloatStateOf(0f) }
     val drag = rememberDraggableState { delta ->
-        val next = turn.value - delta / step
-        val limit = if (Hand.goesRound(count)) next else next.coerceIn(-0.25f, count - 0.75f)
-        scope.launch { turn.snapTo(limit) }
+        val next = held - delta / step
+        val place = if (Hand.goesRound(count)) next else next.coerceIn(-0.25f, count - 0.75f)
+        held = place
+        scope.launch { turn.snapTo(place) }
     }
     Box(modifier.fillMaxWidth().height(262.dp).draggable(drag, Orientation.Horizontal, enabled = count > 1,
-        onDragStarted = { start = turn.value },
-        onDragStopped = { velocity -> val speed = -velocity / step; go(Hand.rest(turn.value, start, speed / 4f, count), speed) }), Alignment.TopCenter) {
+        onDragStarted = { start = turn.value; held = start },
+        onDragStopped = { velocity -> val speed = -velocity / step; go(Hand.rest(held, start, speed / 4f, count), speed) }), Alignment.TopCenter) {
         apps.forEachIndexed { index, app ->
             val far = Hand.distance(index, turn.value, count)
             if (abs(far) < 2f) {
@@ -138,6 +143,7 @@ private fun AppCard(app: Handler, note: String, pose: Hand.Pose, far: Float, isF
             Column(Modifier.graphicsLayer { alpha = (1f - 2f * near).coerceIn(0f, 1f) }.padding(horizontal = 12.dp).clearAndSetSemantics { },
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(app.label, color = look.onFront, style = words(23, 28, FontWeight.ExtraBold), maxLines = if (isFront) 2 else 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = 23.sp, stepSize = 1.sp),
                     overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 if (note.isNotEmpty()) Text(note, color = look.onFrontSoft, style = words(14, 20), textAlign = TextAlign.Center, maxLines = 2)
             }
