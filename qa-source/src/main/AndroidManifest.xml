@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries><package android:name="com.goreecloud.dispatch"/></queries>
+    <application android:label="Dispatch QA source" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <provider android:name=".FixtureProvider" android:authorities="com.goreecloud.dispatch.qasource.fixture" android:exported="false" android:grantUriPermissions="true"/>
+        <activity android:name=".SendActivity" android:exported="true"/>
+        <activity android:name=".WidgetActivity" android:exported="true"/>
+    </application>
+</manifest>
