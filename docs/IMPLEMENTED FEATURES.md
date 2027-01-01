@@ -2,12 +2,12 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.5 |
+| Internal document revision | rev.6 |
 | External document version | 1.0.0 planning edition |
-| Last edited | 2026-12-27T05:17:39+00:00 |
+| Last edited | 2026-12-27T15:33:08+00:00 |
 | Status | Development preview |
 
-These capabilities exist in source on development branches. None is on `main`, released or accepted on a physical device. Platform: Android only.
+These capabilities exist in source on development branches. None is on `main` or released. Platform: Android only.
 
 | Capability | What it does | Since |
 | --- | --- | --- |
@@ -42,4 +42,5 @@ Each change runs unit tests, lint, a package check that fails on Internet permis
 - A remembered app set from the sheet has no end. An hour or a day is set afterwards, in Your choices.
 - Tablets show the phone layout in the middle of the screen. Their own layout is not drawn yet.
 - The launcher icon was not seen on a physical phone yet.
-- Accessibility, physical devices, performance and recovery are untested.
+- On a physical phone, 0.1.0-dev.15 was checked for web links and for light and dark. Large text, a screen reader, files and the widget were not.
+- Accessibility, performance and recovery are untested.

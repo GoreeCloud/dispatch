@@ -75,7 +75,8 @@ fun Setup(apps: List<Handler>, linksComeHere: Boolean, openAndroid: () -> Boolea
             BoxWithConstraints(Modifier.fillMaxSize(), Alignment.TopCenter) {
                 val screen = maxHeight
                 // The picture gives way when the screen is low.
-                val size = minOf(maxWidth.value / 390f, (screen.value - 440f) / 372f).coerceIn(0.5f, 1.25f)
+                val room = if (shown == IntroStep.LINKS) (screen.value - 530f) / 330f else (screen.value - 440f) / 372f
+                val size = minOf(maxWidth.value / 390f, room).coerceIn(0.5f, 1.25f)
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = screen)
                     .windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(Modifier.widthIn(max = 560.dp).fillMaxWidth().heightIn(min = 56.dp).padding(start = 28.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
